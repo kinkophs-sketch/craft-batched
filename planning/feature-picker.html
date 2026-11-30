@@ -1,0 +1,649 @@
+<title>Craft & Batched Feature Picker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300..600&display=swap">
+<style>
+/* Layout: candlelit back-bar page. Hero band with glows, sticky build tally, then rooms (bands) for: your list, the market, the picker, your ideas. */
+:root {
+  --surface: #0e0a08; --surface-alt: #160f0b; --surface-raised: #21160f; --surface-pressed: #2c1d14;
+  --line: #3b2a1e; --line-strong: #806a56;
+  --text: #ecdfc6; --text-muted: #b9a68e; --text-dim: #988470;
+  --amber: #e39446; --on-amber: #0e0a08; --plum-text: #d3a9c9; --sage: #a9b98f; --citrus: #e8c45a;
+  --glow-amber: rgba(227,148,70,.13); --glow-plum: rgba(110,49,96,.30); --glow-ember: rgba(184,64,43,.19);
+  --display: "Bodoni Moda", Didot, "Bodoni 72", Georgia, "Times New Roman", serif;
+  --body: Jost, Futura, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-pill: 999px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --surface: #fffdf9; --surface-alt: #f5eee2; --surface-raised: #ffffff; --surface-pressed: #ece2d1;
+    --line: #d8c8b0; --line-strong: #8f775f;
+    --text: #24170f; --text-muted: #5c4836; --text-dim: #6f5a47;
+    --amber: #a5531a; --on-amber: #ffffff; --plum-text: #6e3160; --sage: #4f6139; --citrus: #7d5e0b;
+    --glow-amber: rgba(165,83,26,.07); --glow-plum: rgba(110,49,96,.08); --glow-ember: rgba(155,47,30,.06);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --surface: #fffdf9; --surface-alt: #f5eee2; --surface-raised: #ffffff; --surface-pressed: #ece2d1;
+  --line: #d8c8b0; --line-strong: #8f775f;
+  --text: #24170f; --text-muted: #5c4836; --text-dim: #6f5a47;
+  --amber: #a5531a; --on-amber: #ffffff; --plum-text: #6e3160; --sage: #4f6139; --citrus: #7d5e0b;
+  --glow-amber: rgba(165,83,26,.07); --glow-plum: rgba(110,49,96,.08); --glow-ember: rgba(155,47,30,.06);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--surface); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.65; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface-alt); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 820px) { .wrap { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); } }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 500; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+.amp { font-family: var(--display); font-style: italic; color: var(--amber); }
+.eyebrow { font-size: 12px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); }
+.label { font-size: 11px; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; color: var(--text-dim); }
+.lede { font-weight: 300; color: var(--text-muted); max-width: 62ch; }
+a { color: var(--amber); }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+button { font: inherit; color: inherit; }
+
+/* Hero */
+.hero {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 56px); padding-bottom: 48px;
+  background:
+    radial-gradient(ellipse at 0% 0%, var(--glow-plum), transparent 40%),
+    radial-gradient(ellipse at 100% 0%, var(--glow-amber), transparent 42%),
+    radial-gradient(ellipse at 100% 100%, var(--glow-ember), transparent 38%),
+    var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.hero .wrap { display: grid; gap: 18px; }
+.hero h1 { font-size: clamp(42px, 8vw, 78px); line-height: 1; letter-spacing: -.01em; }
+.hero .how { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--text-muted); margin-top: 6px; }
+.hero .how b { font-family: var(--display); font-style: italic; font-weight: 500; color: var(--amber); font-size: 17px; margin-right: 6px; }
+
+/* Sticky tally */
+.tally { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface-alt); border-bottom: 1px solid var(--line); }
+.tally .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-block: 12px; }
+.tally .count { font-family: var(--display); font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.tally .count small { font-family: var(--body); font-size: 14px; color: var(--text-muted); margin-left: 6px; }
+.tally .split { font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.tally .save { margin-left: auto; font-size: 13px; color: var(--text-dim); display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+.save[data-state="saved"] .dot { background: var(--sage); }
+.save[data-state="saving"] .dot { background: var(--amber); }
+.save[data-state="error"] .dot { background: var(--plum-text); }
+
+/* Sections */
+section.band { padding-block: 56px; }
+section.band.alt { background: var(--surface-alt); border-block: 1px solid var(--line); }
+.sec-head { display: grid; gap: 10px; margin-bottom: 32px; }
+.sec-head h2 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; }
+
+/* Baseline */
+.base-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.base { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-raised); }
+.base .tick { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--amber); color: var(--on-amber); display: grid; place-items: center; font-size: 13px; margin-top: 2px; }
+.base h4 { font-size: 18px; line-height: 1.25; }
+.base p { font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-top: 2px; }
+
+/* Market */
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-raised); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 15px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 11px; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; color: var(--text-dim); background: var(--surface-alt); }
+td.name { font-family: var(--display); font-size: 18px; white-space: nowrap; }
+td.kind { color: var(--text-muted); font-size: 14px; white-space: nowrap; }
+td.gap { color: var(--text-muted); }
+.takeaways { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 40px; }
+.take { padding-top: 16px; border-top: 1px solid var(--line-strong); }
+.take h3 { font-size: 21px; line-height: 1.2; margin-bottom: 8px; }
+.take p { font-size: 15px; color: var(--text-muted); line-height: 1.55; }
+.caveat { font-size: 14px; color: var(--text-dim); margin-top: 20px; max-width: 70ch; }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 28px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line-strong); border-radius: var(--r-pill); padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; padding: 7px 14px; border-radius: var(--r-pill); font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface-pressed); color: var(--text); box-shadow: inset 0 0 0 1px var(--amber); }
+.search { flex: 1 1 220px; min-width: 0; max-width: 340px; }
+.search input { width: 100%; font: inherit; font-size: 15px; color: var(--text); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 9px 12px; }
+.search input::placeholder { color: var(--text-dim); }
+.btn { border: 1px solid var(--line-strong); background: none; border-radius: var(--r-pill); padding: 9px 16px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: border-color .2s, color .2s; }
+.btn:hover { border-color: var(--amber); color: var(--amber); }
+.btn.primary { background: var(--amber); color: var(--on-amber); border-color: var(--amber); }
+.btn.primary:hover { color: var(--on-amber); filter: brightness(1.08); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--text-muted); margin-bottom: 28px; }
+
+/* Categories and feature cards */
+.cat { margin-bottom: 44px; }
+.cat-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.cat-head h3 { font-size: 28px; line-height: 1.1; }
+.cat-head .n { font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.feat { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-raised); transition: border-color .2s, background-color .2s; min-width: 0; }
+.feat:hover { border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); }
+.feat.on { background: var(--surface-pressed); border-color: var(--amber); }
+.feat-toggle { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; text-align: left; background: none; border: 0; padding: 16px 16px 14px; cursor: pointer; border-radius: var(--r-md); flex: 1; align-content: start; }
+.feat-toggle h4 { font-size: 20px; line-height: 1.2; grid-column: 1; }
+.check { grid-column: 2; grid-row: 1; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; font-size: 14px; color: transparent; transition: background-color .2s; }
+.feat.on .check { background: var(--amber); border-color: var(--amber); color: var(--on-amber); }
+.feat-toggle .desc { grid-column: 1 / -1; font-size: 15px; line-height: 1.55; color: var(--text-muted); }
+.meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 6px; font-size: 13px; color: var(--text-dim); }
+.chip { font-size: 10.5px; font-weight: 500; letter-spacing: .15em; text-transform: uppercase; padding: 3px 9px; border-radius: var(--r-pill); border: 1px solid currentColor; }
+.chip.rec { color: var(--amber); }
+.chip.diff { color: var(--plum-text); }
+.chip.exp { color: var(--sage); }
+.effort { font-variant-numeric: tabular-nums; }
+.seen { grid-column: 1 / -1; font-size: 13px; color: var(--text-dim); line-height: 1.45; }
+.seen b { font-weight: 500; color: var(--text-muted); }
+.phase { display: flex; align-items: center; gap: 10px; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+.phase .label { margin-right: auto; }
+.phase .seg button { padding: 5px 12px; font-size: 11px; }
+.empty { color: var(--text-muted); font-size: 15px; padding: 24px 0; }
+
+/* Ideas */
+.ideas { display: grid; gap: 28px; grid-template-columns: 1fr; }
+@media (min-width: 820px) { .ideas { grid-template-columns: 1fr 1fr; } }
+.panel { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-raised); padding: 24px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.panel h3 { font-size: 26px; line-height: 1.1; }
+.field { display: grid; gap: 6px; }
+.field input, .field textarea { font: inherit; font-size: 15px; color: var(--text); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 10px 12px; width: 100%; }
+.field textarea { min-height: 120px; resize: vertical; line-height: 1.55; }
+.custom-list { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.custom-list li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--amber); border-radius: var(--r-md); background: var(--surface-pressed); }
+.custom-list li div { flex: 1; min-width: 0; }
+.custom-list h4 { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.custom-list p { font-size: 14px; color: var(--text-muted); overflow-wrap: anywhere; }
+.custom-list .x { background: none; border: 0; color: var(--text-dim); cursor: pointer; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; padding: 4px; }
+.custom-list .x:hover { color: var(--amber); }
+
+footer { padding-block: 44px; font-size: 13px; color: var(--text-dim); border-top: 1px solid var(--line); }
+footer .wrap { display: grid; gap: 14px; }
+footer ul { margin: 0; padding-left: 18px; columns: 2 260px; column-gap: 32px; }
+footer li { margin-bottom: 4px; break-inside: avoid; }
+footer a { color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">App planning · November 2026</span>
+    <h1>Craft <span class="amp">&amp;</span> Batched, the app</h1>
+    <p class="lede">I looked at about twenty cocktail, batching, bar-inventory and recipe-import apps to see what they do well and where they fall short. Below are your nine features, then everything else worth considering. Tap a card to add it to the build.</p>
+    <div class="how">
+      <span><b>1</b>Skim what's out there</span>
+      <span><b>2</b>Tap features to add them</span>
+      <span><b>3</b>Mark each for launch or later</span>
+      <span><b>4</b>Tell Claude you're done</span>
+    </div>
+  </div>
+</header>
+
+<div class="tally" aria-live="polite">
+  <div class="wrap">
+    <span class="count" id="tally-count">9<small>features in the build</small></span>
+    <span class="split" id="tally-split">9 yours · 0 added · 0 later</span>
+    <span class="save" id="save" data-state="idle"><span class="dot"></span><span id="save-text">Connecting…</span></span>
+  </div>
+</div>
+
+<section class="band" id="yours">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Already in the build</span>
+      <h2>Your nine</h2>
+      <p class="lede">These came from you and are locked in. Some features below build on them; for example, ingredient matching and review-before-saving make your import feature work well.</p>
+    </div>
+    <div class="base-grid" id="base-grid"></div>
+  </div>
+</section>
+
+<section class="band alt" id="market">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">What's out there</span>
+      <h2>The landscape</h2>
+      <p class="lede">The market splits into five kinds of app: big recipe libraries, "what can I make" inventory apps, batch calculators, pro costing tools, and food apps that import recipes from social media. None of them does all of it.</p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">App</th><th scope="col">Kind</th><th scope="col">What it does well</th><th scope="col">Where it falls short for you</th></tr></thead>
+        <tbody id="market-body"></tbody>
+      </table>
+    </div>
+    <div class="takeaways">
+      <div class="take"><h3>Batching is an afterthought</h3><p>Recipe apps treat batching as a multiplier. Real batch math, like dilution by method and filling a 750 mL bottle, lives in small single-purpose apps with few reviews. One app that does both has room to win.</p></div>
+      <div class="take"><h3>Social import is a food-app thing</h3><p>Pestle and ReciMe pull recipes from Reels and TikToks well. I didn't find a cocktail app that does it well, and your audience finds drinks on Instagram.</p></div>
+      <div class="take"><h3>"What can I make" is expected</h3><p>Mixel, Cocktail Flow, Cocktail Party and Home Bar Hero all do it. You'll need it, but it won't set you apart.</p></div>
+      <div class="take"><h3>No one is a creator's companion</h3><p>A weekly drop, a family tree of classics, and share cards in your own style tie the app to your Instagram and X. That combination is your edge.</p></div>
+    </div>
+    <p class="caveat">Most feature details come from App Store listings and the apps' own blogs, so they're marketing claims I haven't tested. Prices and features change often.</p>
+  </div>
+</section>
+
+<section class="band" id="picker">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Add to the build</span>
+      <h2>Features to consider</h2>
+      <p class="lede">Each card shows which apps already do it and a rough effort. Recommended means it fits Craft &amp; Batched well. Your edge means no app I found does it well.</p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="rec" aria-pressed="false">Recommended</button>
+        <button type="button" data-filter="diff" aria-pressed="false">Your edge</button>
+        <button type="button" data-filter="on" aria-pressed="false">Selected</button>
+      </div>
+      <label class="search"><span class="label" style="position:absolute;left:-9999px">Search features</span><input id="q" type="search" placeholder="Search features" autocomplete="off"></label>
+      <button type="button" class="btn primary" id="add-rec">Add all recommended</button>
+      <button type="button" class="btn" id="clear">Clear added</button>
+    </div>
+    <div class="legend">
+      <span><span class="chip rec">Recommended</span> fits your brand</span>
+      <span><span class="chip diff">Your edge</span> rare in the market</span>
+      <span><span class="chip exp">Expected</span> users assume it</span>
+      <span>Effort: small = days · medium = 1–3 weeks · large = a month or more</span>
+    </div>
+    <div id="cats"></div>
+  </div>
+</section>
+
+<section class="band alt" id="ideas">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Your own ideas</span>
+      <h2>Anything I missed</h2>
+    </div>
+    <div class="ideas">
+      <form class="panel" id="custom-form">
+        <h3>Add a feature</h3>
+        <label class="field"><span class="label">Name</span><input id="c-name" maxlength="80" placeholder="Bottle swap with friends" required></label>
+        <label class="field"><span class="label">What it does</span><input id="c-desc" maxlength="240" placeholder="Trade half-used bottles with people nearby"></label>
+        <div><button type="submit" class="btn primary">Add to build</button></div>
+        <ul class="custom-list" id="custom-list"></ul>
+      </form>
+      <div class="panel">
+        <h3>Notes for the build</h3>
+        <label class="field"><span class="label">Where your weekly schedule lives, must-haves, anything else</span>
+          <textarea id="notes" maxlength="4000" placeholder="My weekly schedule is a Google Sheet. Free app, premium later."></textarea></label>
+        <p class="lede" style="font-size:15px">Your picks and notes save as you go. When you're done, tell Claude in chat and I'll read them back before building.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="label">Sources</span>
+    <ul id="sources"></ul>
+    <p>For adults of legal drinking age. Please enjoy responsibly.</p>
+  </div>
+</footer>
+
+<script>
+const BASE = [
+  ["Menu by type", "Browse every drink by family: Old Fashioneds, Sours, Highballs and the rest."],
+  ["Recipe search", "Find a drink by name, ingredient or spirit."],
+  ["Ingredient-first builder", "Start with one ingredient and build a craft cocktail or a batch."],
+  ["Scale volume", "Scale any cocktail up or down."],
+  ["Add ingredients anywhere", "From text, PDF, photo, screenshot, the web or social posts."],
+  ["Recipe notes", "Add your own notes to any recipe."],
+  ["Drink of the week", "Pulled in from your weekly schedule."],
+  ["Drink of the month", "A featured monthly pick."],
+  ["Make log calendar", "Logs each day you make a craft cocktail or batch."]
+];
+
+const MARKET = [
+  ["Difford's Guide", "Recipe library", "20,000+ recipes; Premium (about £50 a year) adds filtered search and personal recipes.", "A reference book. Little batching, no home-bar personality."],
+  ["Mixel", "Library + inventory", "Ingredient matching across 600+ ingredients, a \"My Menu\" list, an AI bartender (BART).", "Free tier is 80 classics. Batching is basic."],
+  ["Cocktail Party", "Library + inventory", "Suggests substitutions from what you already own.", "Generic content, no creator voice."],
+  ["Cocktail Flow", "Recipe library", "1,000+ curated recipes, mark what you own, premium from $4.99 a month.", "Weak inventory tools, no batch math."],
+  ["Highball", "Recipe keeper", "Beautiful shareable recipe cards; free with optional tips.", "No inventory, no batching, no discovery."],
+  ["Home Bar Hero", "Inventory + AI", "Scans bottles, matches drinks to your bar, AI bartender chat.", "AI-first; no curated weekly content."],
+  ["Elixirate", "Inventory + flavor", "Browse by flavor and spirit, bottle scanning, quantity tracking.", "Thin on technique and batching."],
+  ["Elixiary", "AI generator", "Feeds your home-bar inventory into an AI recipe generator and chat.", "AI recipes vary in quality; no brand behind them."],
+  ["Liquor Locker · noflair · Velvet Shelf", "Inventory only", "Focused bottle tracking; some match recipes.", "Not a recipe or batching app."],
+  ["Morgenthaler Batch Calculator", "Web batch tool", "Free, trusted batch math with dilution.", "Web only. No recipes, no saving."],
+  ["Batchr · VESP · Jarra", "Batch apps", "Dilution by method (shaken, stirred, built), ABV, balance.", "Single-purpose, few reviews."],
+  ["BarCheat · Bevnap", "Batch apps", "Five scaling modes; slushy-machine scaling.", "iPad-centric or narrow."],
+  ["Barproof", "Pro spec book", "Specs, prep sheets, pour cost, menu mode.", "Built for working bars, not home hosts."],
+  ["PourCost", "Pro costing", "Price a pour from bottle cost and target margin.", "Costing only."],
+  ["Pestle · ReciMe", "Food recipe import", "Save recipes from Reels, TikTok and web links; keep the source; cook mode.", "Food, not cocktails. Shows the import pattern to copy."],
+  ["Distiller", "Spirits ratings", "Tasting notes and ratings for bottles.", "Bottles, not drinks."]
+];
+
+const CATS = [
+  { id: "discover", name: "Finding a drink", items: [
+    ["filters","Advanced filters","Filter by spirit, method (shaken, stirred, built), glass, season, strength and time to make.","Difford's Guide Premium, Elixirate","exp","M"],
+    ["flavor","Flavor search","Slide toward bitter, sweet, sour, boozy, smoky or herbal and see what fits.","Elixirate","rec","M"],
+    ["family-tree","Family tree of classics","Every drink sits under its classic. Open a family to see the template and what each riff changes.","Your Craft & Batched website","diff","M"],
+    ["seasonal","Seasonal and holiday collections","Fall, winter, Thanksgiving and summer sets that rotate on their own.","Liquor.com, Mixel","rec","S"],
+    ["occasion","Occasion picker","Brunch, nightcap, date night, game day, big party.","Cocktail Flow","","S"],
+    ["zero-proof","Low- and no-proof","A low-ABV filter, plus a zero-proof version of any drink where one works.","Elixirate, Mixel","rec","M"],
+    ["surprise","Surprise me","Tap once for a random drink you can make right now.","Mixel, Cocktail Flow","","S"],
+    ["similar","If you like this, try","Suggestions based on what you've made and rated.","Mixel, Cocktail Codex","","M"],
+    ["lists","Favorites and lists","Save drinks into lists like House menu or To try.","Mixel (My Menu), Highball","exp","S"]
+  ]},
+  { id: "bar", name: "My bar", items: [
+    ["my-bar","What can I make","Mark the bottles you own and see every drink you can make tonight.","Mixel, Cocktail Flow, Cocktail Party, Home Bar Hero","exp","M"],
+    ["one-away","One bottle away","Shows the drinks one more bottle would unlock, ranked by how many.","Mixel, Cocktail Flow","rec","S"],
+    ["bottle-scan","Scan a bottle to add it","Point the camera at a label or barcode to add it to your bar.","Home Bar Hero, Elixirate","rec","L"],
+    ["fill-level","Fill levels and running low","Track roughly how full each bottle is and get a nudge before you run out.","Elixirate, Liquor Locker","","M"],
+    ["subs","Smart substitutions","Out of Cointreau? Get a swap from what you own and how it changes the drink.","Cocktail Party, Mixology","rec","M"],
+    ["homemade","Homemade syrups and infusions","Sub-recipes for syrups, cordials and infusions, with made-on dates and use-by reminders.","Few apps; none do it well","diff","M"],
+    ["tools","Tools and glassware","Say which tools and glasses you own; the app hides drinks you can't make and suggests what to buy next.","Rare","","S"],
+    ["shopping","Shopping list","Build a list from a recipe, a batch or a party plan, minus what's already on your shelf.","Mixology, ReciMe","rec","S"],
+    ["where-buy","Where to buy","Links to buy bottles and tools through an affiliate or delivery partner.","Liquor.com, delivery partners","","M"]
+  ]},
+  { id: "build", name: "Building and making a drink", items: [
+    ["template","Template builder","Start from a family template (2 : ¾ : ¾ for a sour) and swap parts while the ratio holds.","None found","diff","L"],
+    ["balance","Balance meter","A sweet, sour and strong gauge that moves as you change amounts.","VESP","diff","M"],
+    ["abv","Strength, dilution and calories","Estimated ABV, final volume and calories per drink, by method.","Batchr, VESP","rec","M"],
+    ["ai-riff","AI riff generator","Ask for \"smokier\" or \"a winter version\" of any recipe, using what's in your bar.","Elixiary, Mixel (BART), BarGPT","rec","L"],
+    ["ai-chat","Ask the bartender","A chat for technique and swap questions, grounded in your recipes and your bar.","Home Bar Hero, Elixiary","","L"],
+    ["versions","Recipe versions","Save v1, v2 and v3 as you dial a drink in, with what changed and which you liked.","None found","diff","M"],
+    ["make-mode","Make mode","Step-by-step screen with big amounts, shake and steep timers, and the screen kept awake.","Pestle (cook mode)","rec","M"],
+    ["units","Units and fractions","Switch oz, mL, cL or parts, with ¼ ½ ¾ glyphs, rounded to your jigger's marks.","Highball, most apps","exp","S"],
+    ["technique","Technique guides","Short guides or videos on shaking, stirring, fat-washing and clarifying, linked from the step that needs them.","Difford's Guide, Liquor.com","","M"],
+    ["voice","Hands-free mode","Say \"next step\" when your hands are wet.","Rare","","M"]
+  ]},
+  { id: "batch", name: "Batching and scaling", items: [
+    ["scale-modes","Scale by servings, bottle or container","Scale to 8 guests, to fill a 750 mL bottle, to fit a pitcher, or to use what's left in a bottle.","BarCheat (5 modes), Bevnap","rec","M"],
+    ["dilution","Batch dilution","Adds the right water for stirred, shaken or built drinks, so a bottled batch pours like it was just made.","Morgenthaler calculator, Batchr, VESP","rec","M"],
+    ["weight","Batch by weight","Grams instead of ounces, using each spirit's density, for accurate big batches.","Morgenthaler calculator","","M"],
+    ["party","Party planner","Guests, hours and drinks per hour become batch sizes, ice, cups and a shopping list.","Few apps","diff","M"],
+    ["labels","Bottle labels and hang tags","Print a Craft & Batched label for any batch with its name, date, servings and pour size.","None found","diff","M"],
+    ["punch","Punch bowl and slushy mode","Scale to a punch bowl or a slushy machine's tank.","Bevnap","","S"],
+    ["shelf-life","Batch shelf life","Tracks when a batch was made and when the citrus or dairy in it will turn.","None found","rec","S"],
+    ["prep-sheet","Prep sheets","One printable page per event: what to batch, when, and in what order.","Barproof","","S"]
+  ]},
+  { id: "import", name: "Adding recipes and ingredients", items: [
+    ["share-sheet","Share to Craft & Batched","Share a post, Reel, web page or screenshot from any app straight into Craft & Batched.","Pestle, ReciMe","rec","M"],
+    ["video","Reel and TikTok extraction","Pull a recipe out of a video from its caption, on-screen text and audio.","Pestle, Wecipe","rec","L"],
+    ["source","Keep the source","Every imported recipe keeps its link and credits the creator.","ReciMe, Pestle","rec","S"],
+    ["normalize","Ingredient matching","Matches \"Rittenhouse\" to rye whiskey and \"simple\" to 1:1 syrup, so imports work with your bar.","Any good importer needs it","rec","M"],
+    ["review","Review before saving","Shows what was pulled from an import beside the source, so you can fix it.","Pestle","exp","S"],
+    ["handwritten","Handwritten cards","Read handwritten recipe cards and old notebooks.","Pestle (scanner)","","M"],
+    ["menu-scan","Recreate from a bar menu","Photograph a menu and get a best-guess spec for any drink on it.","None found","diff","L"],
+    ["bulk","Bulk import and export","Bring recipes in from a spreadsheet, Notes or another app, and export yours anytime.","Highball","","S"]
+  ]},
+  { id: "drops", name: "Drink of the week and month", items: [
+    ["schedule-sync","Schedule sync","Pull the weekly drink from wherever your schedule lives, like Google Calendar, Sheets or Notion.","Specific to you","rec","M"],
+    ["drop-alert","Drop notifications","A push notification when the new weekly or monthly drink goes live.","Most content apps","rec","S"],
+    ["prep-ahead","Prep-ahead teaser","Shows next week's drink early when it needs a syrup or infusion made in advance.","None found","diff","S"],
+    ["archive","Past picks archive","Every past drink of the week and month, by date and season.","Your website","exp","S"],
+    ["challenge","Monthly challenge","Make the monthly drink, post it with your tag, and earn a badge.","Untappd-style badges","diff","M"]
+  ]},
+  { id: "log", name: "Calendar and journal", items: [
+    ["rating","Ratings and tasting notes","Rate each make and note what you'd change next time.","Distiller, Untappd","rec","S"],
+    ["photo-log","Photo on each entry","Snap the finished drink when you log it.","Untappd","rec","S"],
+    ["stats","Your stats","Most-used spirit, favorite family, streaks, bottles emptied.","Untappd","","M"],
+    ["guests","Who you served","Note the occasion and who drank what, so you remember a friend's favorite.","None found","diff","S"],
+    ["cal-export","Calendar export","Send logged makes and drops to Apple or Google Calendar.","Few apps","","S"],
+    ["recap","Year in cocktails","A shareable end-of-year recap built from your log.","Untappd, Spotify Wrapped","diff","M"],
+    ["mindful","Mindful drinking view","Optional weekly totals in standard drinks, easy to turn off.","Rare in cocktail apps","","S"]
+  ]},
+  { id: "social", name: "Sharing and your socials", items: [
+    ["share-cards","Branded share cards","One tap turns a recipe or log entry into an Instagram story, post or X image in your house style.","Highball (cards)","rec","M"],
+    ["deep-links","Links from your posts","A link in your bio or a post opens that exact recipe in the app, or the store if it isn't installed.","Standard practice","rec","M"],
+    ["feed","Your latest posts","Show your newest Instagram and X posts on the home screen.","Few apps","","M"],
+    ["share-recipe","Share a recipe","Send any recipe as a link or QR code that opens in the app or on the web.","Highball","exp","S"],
+    ["made-it","\"I made it\" gallery","Followers post their version of a drink; you approve what shows.","Untappd","","L"],
+    ["qr-menu","Guest party menu","Guests scan a QR code, see tonight's menu and pick a drink; you see the orders.","None found","diff","L"],
+    ["vote","Menu voting","Friends vote on which drinks you batch for the party.","Rare","","M"],
+    ["comments","Comments and reactions","Comments on recipes, with moderation tools.","Difford's Guide","","L"]
+  ]},
+  { id: "creator", name: "Tools for you as the creator", items: [
+    ["cms","Creator dashboard","Publish recipes and schedule the weekly and monthly drinks without an app update.","Needed to run the app","rec","L"],
+    ["drafts","Private drafts","Develop new drinks privately and publish when they're ready.","Needed to run the app","rec","S"],
+    ["analytics","Analytics","See which drinks get saved and made most, and which posts send people to the app.","Standard practice","rec","M"],
+    ["captions","Caption helper","Drafts an Instagram or X caption from a recipe in your voice.","None found","","M"],
+    ["content-cal","Content calendar","One calendar for drinks, posts and drops.","None found","","M"]
+  ]},
+  { id: "platform", name: "Account, platform and access", items: [
+    ["age-gate","Age check and store rating","A legal-drinking-age check at first launch and the right age rating, which both stores expect for alcohol apps.","Every alcohol app","exp","S"],
+    ["accounts","Accounts and sync","Sign in with Apple or Google; your bar, notes and log sync across devices.","Mixel, Cocktail Flow","exp","M"],
+    ["offline","Works offline","Recipes, your bar and the log work with no signal.","Highball, Mixel","rec","M"],
+    ["widget","Home-screen widget","This week's drink on your home screen.","Few apps","","M"],
+    ["tablet","Tablet bar display","A large display mode for a tablet propped behind the bar.","Rare","","M"],
+    ["a11y","Accessibility","Large text, screen-reader support and good contrast throughout.","Should be standard","rec","S"],
+    ["print","Printable recipe cards","Export any recipe as a printable card or PDF in your print style.","Highball","","S"],
+    ["allergens","Allergen and diet flags","Flags egg white, dairy, nuts and other common allergens.","Rare","rec","S"]
+  ]},
+  { id: "money", name: "Business model", items: [
+    ["freemium","Free plus premium","Classics and the weekly drink free; batching tools, AI and unlimited imports in premium.","Mixel, Cocktail Flow (from $4.99/mo), Difford's (~£50/yr)","rec","M"],
+    ["one-time","One-time unlock","A single purchase instead of a subscription.","Cocktail Calculator Pro, BarCheat","","S"],
+    ["tips","Tip jar","A free app with optional tips.","Highball","","S"],
+    ["cost","Cost per drink","Enter bottle prices and see the cost of each drink and batch.","PourCost, Barproof","","M"],
+    ["merch","Shop","Sell bar tools, labels or merch.","Few apps","","M"],
+    ["sponsor","Brand partnerships","Sponsored drinks from spirit brands, clearly marked.","Liquor.com","","M"]
+  ]}
+];
+
+const SOURCES = [
+  ["Home Bar Hero: best cocktail apps 2026","https://homebarhero.ai/blog/best-free-cocktail-apps/"],
+  ["Drinkcountr: best home bar apps 2026","https://drinkcountr.com/best-home-bar-apps/"],
+  ["Elixiary: AI cocktail generators compared","https://elixiary.com/education/app-comparisons/best-ai-cocktail-recipe-generator-2026"],
+  ["Velvet Shelf: home bar inventory apps","https://velvetshelf.app/blog/best-app-home-bar-inventory-management"],
+  ["Pocket Bartender: cocktail apps compared","https://pocketbartender.app/blog/best-cocktail-apps/"],
+  ["AppAdvice: home bar ingredient apps","https://appadvice.com/apps/ingredients-cocktails-alcohol-apps"],
+  ["Mixel on Google Play","https://play.google.com/store/apps/details?id=com.cfdrink"],
+  ["Highball by Studio Neat","https://apps.apple.com/app/id973319934"],
+  ["Cocktail Flow on the App Store","https://apps.apple.com/us/app/-/id486811622"],
+  ["Elixirate on Google Play","https://play.google.com/store/apps/details?id=com.elixirate.ai"],
+  ["Shookd vs Difford's Guide","https://shookd.se/en/compare/diffords-guide"],
+  ["Morgenthaler: The Batch Cocktail Calculator","https://jeffreymorgenthaler.com/the-batch-cocktail-calculator"],
+  ["Batchr: Cocktail Batching","https://apps.apple.com/app/id6744668021"],
+  ["VESP: Cocktail Balance Tool","https://apps.apple.com/app/id6761222386"],
+  ["BarCheat","https://apps.apple.com/us/app/barcheat/id6762107021"],
+  ["Bevnap: Cocktail Recipes","https://apps.apple.com/app/id6744274650"],
+  ["Cocktail Calculator Pro","https://apps.apple.com/app/id6751190590"],
+  ["Barproof on Google Play","https://play.google.com/store/apps/details?id=com.barproof.app"],
+  ["Pour Cost on the App Store","https://apps.apple.com/us/app/pour-cost/id1195122501"],
+  ["TechCrunch: Pestle saves recipes from Reels","https://techcrunch.com/2024/07/08/pestles-app-can-now-save-recipes-from-reels-using-on-device-ai"],
+  ["TechCrunch: Pestle saves recipes from TikTok","https://techcrunch.com/2024/11/25/pestle-recipe-app-can-now-save-dishes-from-tiktok"],
+  ["Distiller on the App Store","https://apps.apple.com/app/distiller/id784925833"]
+];
+
+const CHIP = { rec: ["rec","Recommended"], diff: ["diff","Your edge"], exp: ["exp","Expected"] };
+const EFFORT = { S: "Small effort", M: "Medium effort", L: "Large effort" };
+const ALL = [];
+CATS.forEach(c => c.items.forEach(i => ALL.push({ id: i[0], name: i[1], desc: i[2], seen: i[3], tag: i[4], effort: i[5], cat: c.id, catName: c.name })));
+const BY_ID = Object.fromEntries(ALL.map(f => [f.id, f]));
+
+let state = { selected: {}, custom: [], notes: "" };
+let filter = "all", query = "";
+let db = null, docRef = null, saveTimer = null, dirty = false, useLocal = false;
+const LS_KEY = "cb-feature-picker";
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function renderBase() {
+  const g = document.getElementById("base-grid");
+  BASE.forEach(([n, d]) => {
+    const b = el("div", "base"); const t = el("span", "tick", "✓"); t.setAttribute("aria-hidden", "true");
+    const w = el("div"); w.append(el("h4", null, n), el("p", null, d)); b.append(t, w); g.append(b);
+  });
+}
+function renderMarket() {
+  const tb = document.getElementById("market-body");
+  MARKET.forEach(([n, k, good, gap]) => {
+    const tr = document.createElement("tr");
+    tr.append(el("td", "name", n), el("td", "kind", k), el("td", null, good), el("td", "gap", gap));
+    tb.append(tr);
+  });
+}
+function renderSources() {
+  const ul = document.getElementById("sources");
+  SOURCES.forEach(([t, u]) => { const li = el("li"); const a = el("a", null, t); a.href = u; a.target = "_blank"; a.rel = "noopener"; li.append(a); ul.append(li); });
+}
+
+function matches(f) {
+  if (filter === "rec" && f.tag !== "rec") return false;
+  if (filter === "diff" && f.tag !== "diff") return false;
+  if (filter === "on" && !state.selected[f.id]) return false;
+  if (query) { const hay = (f.name + " " + f.desc + " " + f.seen + " " + f.catName).toLowerCase(); if (!hay.includes(query)) return false; }
+  return true;
+}
+
+function featCard(f) {
+  const on = !!state.selected[f.id];
+  const art = el("article", "feat" + (on ? " on" : ""));
+  const btn = el("button", "feat-toggle"); btn.type = "button"; btn.setAttribute("aria-pressed", on ? "true" : "false");
+  btn.setAttribute("aria-label", (on ? "Remove " : "Add ") + f.name + (on ? " from the build" : " to the build"));
+  const h = el("h4", null, f.name);
+  const ck = el("span", "check", "✓"); ck.setAttribute("aria-hidden", "true");
+  const d = el("p", "desc", f.desc);
+  const meta = el("div", "meta");
+  if (f.tag) { const [c, l] = CHIP[f.tag]; meta.append(el("span", "chip " + c, l)); }
+  meta.append(el("span", "effort", EFFORT[f.effort]));
+  const seen = el("p", "seen"); const sb = el("b", null, "Seen in: "); seen.append(sb, document.createTextNode(f.seen));
+  btn.append(h, ck, d, meta, seen);
+  btn.addEventListener("click", () => toggle(f.id));
+  art.append(btn);
+  if (on) art.append(phaseRow(state.selected[f.id].phase, p => setPhase(f.id, p), f.name));
+  return art;
+}
+
+function phaseRow(current, onPick, name) {
+  const row = el("div", "phase");
+  row.append(el("span", "label", "When"));
+  const seg = el("div", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "When to build " + name);
+  [["launch", "At launch"], ["later", "Later"]].forEach(([v, l]) => {
+    const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", current === v ? "true" : "false");
+    b.addEventListener("click", () => onPick(v)); seg.append(b);
+  });
+  row.append(seg); return row;
+}
+
+function renderCats() {
+  const host = document.getElementById("cats"); host.textContent = "";
+  let shown = 0;
+  CATS.forEach(c => {
+    const items = ALL.filter(f => f.cat === c.id && matches(f));
+    if (!items.length) return;
+    shown += items.length;
+    const sec = el("div", "cat");
+    const head = el("div", "cat-head");
+    const picked = ALL.filter(f => f.cat === c.id && state.selected[f.id]).length;
+    head.append(el("h3", null, c.name), el("span", "n", picked + " of " + c.items.length + " added"));
+    const grid = el("div", "grid");
+    items.forEach(f => grid.append(featCard(f)));
+    sec.append(head, grid); host.append(sec);
+  });
+  if (!shown) host.append(el("p", "empty", filter === "on" ? "Nothing added yet. Tap a card under All to add it." : "No features match that search."));
+}
+
+function renderCustom() {
+  const ul = document.getElementById("custom-list"); ul.textContent = "";
+  state.custom.forEach((c, i) => {
+    const li = el("li"); const w = el("div");
+    w.append(el("h4", null, c.name)); if (c.desc) w.append(el("p", null, c.desc));
+    const ph = phaseRow(c.phase || "launch", p => { state.custom[i].phase = p; changed(); }, c.name);
+    ph.style.padding = "8px 0 0"; ph.style.borderTop = "0"; w.append(ph);
+    const x = el("button", "x", "Remove"); x.type = "button"; x.setAttribute("aria-label", "Remove " + c.name);
+    x.addEventListener("click", () => { state.custom.splice(i, 1); changed(); });
+    li.append(w, x); ul.append(li);
+  });
+}
+
+function renderTally() {
+  const ids = Object.keys(state.selected).filter(id => BY_ID[id]);
+  const later = ids.filter(id => state.selected[id].phase === "later").length + state.custom.filter(c => c.phase === "later").length;
+  const added = ids.length + state.custom.length;
+  const c = document.getElementById("tally-count");
+  c.firstChild.textContent = String(BASE.length + added);
+  document.getElementById("tally-split").textContent = BASE.length + " yours · " + added + " added · " + later + " later";
+}
+
+function renderAll() { renderCats(); renderCustom(); renderTally(); const n = document.getElementById("notes"); if (document.activeElement !== n) n.value = state.notes || ""; }
+
+function toggle(id) {
+  if (state.selected[id]) delete state.selected[id]; else state.selected[id] = { phase: "launch" };
+  const y = window.scrollY; changed(); window.scrollTo(0, y);
+}
+function setPhase(id, p) { if (state.selected[id]) { state.selected[id].phase = p; changed(); } }
+
+function setSave(s, t) { const e = document.getElementById("save"); e.dataset.state = s; document.getElementById("save-text").textContent = t; }
+
+function payload() {
+  const sel = {}; Object.keys(state.selected).forEach(id => { if (BY_ID[id]) sel[id] = { phase: state.selected[id].phase, name: BY_ID[id].name, category: BY_ID[id].catName }; });
+  return { selected: sel, custom: state.custom.map(c => ({ name: c.name, desc: c.desc || "", phase: c.phase || "launch" })), notes: state.notes || "", baseline: BASE.map(b => b[0]), updatedAt: new Date().toISOString() };
+}
+
+function changed() {
+  renderAll(); dirty = true;
+  clearTimeout(saveTimer);
+  setSave("saving", "Saving…");
+  saveTimer = setTimeout(save, 500);
+}
+async function save() {
+  const body = payload();
+  if (docRef) {
+    try { await docRef.set(body); dirty = false; setSave("saved", "Saved"); }
+    catch (e) { setSave("error", e && e.code === "quota_exceeded" ? "Storage is full" : "Couldn't save. Try again in a moment."); }
+  } else {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(body)); dirty = false; setSave("idle", "Saved in this browser only"); }
+    catch (e) { setSave("error", "Not saved: storage unavailable"); }
+  }
+}
+
+function load(body) {
+  if (!body) return;
+  const sel = {}; const s = body.selected || {};
+  Object.keys(s).forEach(id => { if (BY_ID[id]) sel[id] = { phase: s[id] && s[id].phase === "later" ? "later" : "launch" }; });
+  state.selected = sel;
+  state.custom = Array.isArray(body.custom) ? body.custom.filter(c => c && typeof c.name === "string").map(c => ({ name: String(c.name).slice(0, 80), desc: String(c.desc || "").slice(0, 240), phase: c.phase === "later" ? "later" : "launch" })) : [];
+  state.notes = typeof body.notes === "string" ? body.notes : "";
+  renderAll();
+}
+
+// Controls
+document.querySelectorAll("[data-filter]").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  renderCats();
+}));
+document.getElementById("q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderCats(); });
+document.getElementById("add-rec").addEventListener("click", () => { ALL.forEach(f => { if (f.tag === "rec" && !state.selected[f.id]) state.selected[f.id] = { phase: "launch" }; }); changed(); });
+const clearBtn = document.getElementById("clear"); let clearArmed = null;
+clearBtn.addEventListener("click", () => {
+  if (!clearArmed) { clearBtn.textContent = "Tap again to clear"; clearArmed = setTimeout(() => { clearBtn.textContent = "Clear added"; clearArmed = null; }, 3000); return; }
+  clearTimeout(clearArmed); clearArmed = null; clearBtn.textContent = "Clear added";
+  state.selected = {}; changed();
+});
+document.getElementById("custom-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const n = document.getElementById("c-name"), d = document.getElementById("c-desc");
+  const name = n.value.trim(); if (!name) return;
+  state.custom.push({ name, desc: d.value.trim(), phase: "launch" }); n.value = ""; d.value = ""; changed();
+});
+let notesTimer = null;
+document.getElementById("notes").addEventListener("input", e => { state.notes = e.target.value; clearTimeout(notesTimer); notesTimer = setTimeout(() => { dirty = true; setSave("saving", "Saving…"); clearTimeout(saveTimer); saveTimer = setTimeout(save, 300); }, 400); });
+
+// Boot
+renderBase(); renderMarket(); renderSources(); renderAll();
+(async function connect() {
+  try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
+  if (!db) {
+    useLocal = true;
+    try { const raw = localStorage.getItem(LS_KEY); if (raw) load(JSON.parse(raw)); } catch (e) {}
+    setSave("idle", "Saved in this browser only");
+    return;
+  }
+  docRef = db.doc("build/plan");
+  setSave("idle", "Loading your picks…");
+  docRef.onSnapshot(snap => {
+    if (dirty || snap.metadata.hasPendingWrites) return;
+    if (snap.exists) { load(snap.data()); setSave("saved", "Saved"); }
+    else setSave("idle", "Nothing picked yet");
+  }, () => setSave("error", "Lost connection. Reload to keep saving."));
+})();
+</script>
