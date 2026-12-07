@@ -1,0 +1,2252 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Craft &amp; Batched</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Craft & Batched: cocktail recipes for the home bar, organized by family. Learn the classic, then see what each riff changes, by the glass or by the bottle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300..600&display=swap">
+<style>
+/* Layout: a candlelit back bar organized as a family tree. Home = Drink of the Month + past picks. Each family page puts the classic at the root and its riffs on branches. */
+:root{
+  --ink:#0e0a08;        /* page: warm black */
+  --bar:#160f0b;        /* alternate band: espresso */
+  --walnut:#21160f;     /* cards and panels */
+  --walnut-2:#2c1d14;   /* pressed controls */
+  --line:#3b2a1e;       /* hairlines */
+  --tree:#8a5f3a;       /* family-tree connectors */
+  --line-strong:#806a56;/* control borders */
+  --parchment:#ecdfc6;  /* primary text, from the bottle label */
+  --smoke:#b9a68e;      /* secondary text */
+  --dim:#988470;        /* tertiary text */
+  --amber:#e39446;      /* accent: expressed orange peel */
+  --ember:#b8402b;      /* deep red */
+  --plum:#6e3160;       /* purple glow */
+  --plum-soft:#d3a9c9;  /* purple text */
+  --sage:#a9b98f;
+  --citrus:#e8c45a;
+  --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,"Times New Roman",serif;
+  --body:"Jost","Futura","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --radius:6px;
+  --max:1180px;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html.modal-open,html.modal-open body{overflow:hidden}
+body{background:var(--ink);color:var(--parchment);font:400 1.0625rem/1.65 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--ink)}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--display);font-weight:500;text-wrap:balance;margin:0}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:var(--max);margin-inline:auto;padding-left:max(clamp(16px,4vw,40px),env(safe-area-inset-left,0px));padding-right:max(clamp(16px,4vw,40px),env(safe-area-inset-right,0px))}
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:16px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:60;background:var(--amber);color:var(--ink);padding:8px 14px;border-radius:4px}
+
+/* Header */
+.site-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--ink) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px;position:relative}
+.brand{font:500 1.35rem/1 var(--display);text-decoration:none;letter-spacing:.01em;white-space:nowrap}
+.amp{font-style:italic;font-weight:400;color:var(--amber)}
+.nav{display:flex;align-items:center;gap:clamp(14px,2.6vw,34px)}
+.nav a{font:500 .76rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--smoke);padding-block:8px;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.nav a:hover,.nav a[aria-current="page"]{color:var(--parchment)}
+.nav a[aria-current="page"]{border-bottom-color:var(--amber)}
+.nav-fams{display:none}
+.menu-btn{display:none;background:none;border:1px solid var(--line-strong);border-radius:999px;padding:8px 16px;font:500 .74rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+@media (max-width:820px){
+  .menu-btn{display:inline-flex}
+  .nav{display:none}
+  .nav.open{display:flex;flex-direction:column;align-items:flex-start;gap:4px;position:absolute;top:100%;left:0;right:0;background:var(--bar);border-bottom:1px solid var(--line);padding-block:14px 20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .nav.open a{padding-block:9px}
+  .nav.open .nav-fams{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+  .nav .nav-fams a{font:italic 400 1.2rem/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--parchment);padding-block:7px}
+  .nav-group{font:500 .68rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding-bottom:4px}
+}
+
+/* Family bar */
+.famnav{background:var(--bar);border-bottom:1px solid var(--line)}
+.famnav-inner{display:flex;align-items:center;gap:clamp(18px,3vw,38px);overflow-x:auto;scrollbar-width:none;padding-block:11px}
+.famnav-inner::-webkit-scrollbar{display:none}
+.famnav-label{flex:none;font:500 .68rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.famnav-links{display:flex;gap:clamp(16px,2.2vw,30px)}
+@media (min-width:821px){.famnav-inner{overflow:visible}.famnav-links{flex-wrap:wrap;row-gap:2px}}
+.famnav-links a{flex:none;font:italic 400 1.02rem/1.2 var(--display);color:var(--smoke);text-decoration:none;white-space:nowrap;padding-block:5px;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.famnav-links a:hover{color:var(--parchment)}
+.famnav-links a[aria-current="page"]{color:var(--parchment);border-bottom-color:var(--amber)}
+.famnav-links .n{font:500 .66rem/1 var(--body);font-style:normal;color:var(--amber);margin-left:5px;vertical-align:.45em}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;cursor:pointer;border-radius:999px;font:500 .8rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;padding:15px 24px;border:1px solid transparent;transition:background .2s,border-color .2s,color .2s}
+.btn-primary{background:var(--amber);color:var(--ink)}
+.btn-primary:hover{background:color-mix(in srgb,var(--amber) 85%,var(--parchment))}
+.btn-ghost{border-color:color-mix(in srgb,var(--parchment) 30%,transparent);color:var(--parchment);background:transparent}
+.btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
+.btn-sm{padding:11px 18px;font-size:.74rem}
+.eyebrow{font:500 .74rem/1.3 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
+
+/* Home: Drink of the Month */
+.feature{position:relative;overflow:hidden;padding-block:clamp(40px,7vw,96px) clamp(48px,7vw,100px);background:
+  radial-gradient(circle at 80% 30%,color-mix(in srgb,var(--amber) 15%,transparent),transparent 38%),
+  radial-gradient(circle at 6% 94%,color-mix(in srgb,var(--plum) 34%,transparent),transparent 42%),
+  radial-gradient(circle at 98% 100%,color-mix(in srgb,var(--ember) 18%,transparent),transparent 36%),
+  var(--ink)}
+.feature-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,6vw,80px);align-items:center}
+@media (max-width:820px){.feature-grid{grid-template-columns:minmax(0,1fr)}.feature-figure{order:-1;max-width:340px}}
+.feature-copy{display:flex;flex-direction:column;gap:16px;min-width:0}
+.dotm-tag{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.month-pill{font:500 .72rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--parchment);border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);border-radius:999px;padding:6px 11px}
+.feature-name{font-size:clamp(3.1rem,8.5vw,6rem);line-height:.95;letter-spacing:-.015em}
+.feature-note{font:italic 400 clamp(1.2rem,2.1vw,1.45rem)/1.4 var(--display);color:var(--parchment);max-width:34ch}
+.feature-spec{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px;max-width:420px}
+.feature-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.feature-foot{font-size:.86rem;color:var(--dim);max-width:46ch}
+.feature-figure{margin:0;justify-self:center;width:100%;max-width:460px;display:flex;flex-direction:column;gap:14px}
+.feature-figure figcaption{font:italic 400 1rem/1.4 var(--display);color:var(--smoke);text-align:center}
+.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;max-width:380px;margin:6px auto 0}
+.welcome-title{font:italic 400 clamp(1.5rem,2.6vw,1.9rem)/1.15 var(--display);color:var(--parchment)}
+.welcome-text{font-size:.95rem;line-height:1.6;color:var(--smoke)}
+.frame{position:relative;padding:14px}
+.frame::before{content:"";position:absolute;inset:0;border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:50% 50% 14px 14px / 30% 30% 14px 14px;pointer-events:none}
+.arch{aspect-ratio:1;max-width:100%;overflow:hidden;border-radius:50% 50% 8px 8px / 30% 30% 8px 8px;box-shadow:0 40px 90px -30px #000,0 0 0 1px var(--line);background:var(--bar)}
+.arch img{display:block;width:100%;height:100%;object-fit:cover}
+.arch-art{display:grid;place-items:center;background:radial-gradient(circle at 50% 72%,color-mix(in srgb,var(--c) 42%,transparent),transparent 62%),var(--bar)}
+.arch-art svg{height:72%;width:auto}
+
+/* Home: past picks carousel */
+.picks{background:var(--bar);border-top:1px solid var(--line);padding-block:clamp(44px,6vw,80px)}
+.picks-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.picks-head .section-head{margin-bottom:0}
+.car-nav{display:flex;gap:8px}
+.car-btn{width:46px;height:46px;border-radius:999px;border:1px solid var(--line-strong);background:var(--ink);cursor:pointer;color:var(--parchment);font-size:1.1rem;display:grid;place-items:center;transition:border-color .2s,color .2s}
+.car-btn:not(:disabled):hover{border-color:var(--amber);color:var(--amber)}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;scroll-behavior:smooth}
+.track:focus-visible{outline-offset:6px}
+.pick{flex:0 0 min(78vw,290px);scroll-snap-align:start;display:flex;flex-direction:column;background:var(--walnut);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-decoration:none;transition:border-color .25s}
+.pick:hover{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
+.pick-art{aspect-ratio:4/3;max-width:100%;display:grid;place-items:center;background:radial-gradient(circle at 50% 76%,color-mix(in srgb,var(--c) 38%,transparent),transparent 62%),var(--ink);border-bottom:1px solid var(--line)}
+.pick-art svg{height:82%;width:auto}
+.pick-body{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;flex:1}
+.month{font:500 .7rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.pick-name{font-size:1.45rem;line-height:1.1}
+.pick-note{font-size:.93rem;color:var(--smoke);line-height:1.5}
+.pick-more{justify-content:center;gap:12px;padding:28px 22px;background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--plum) 40%,transparent),transparent 60%),var(--walnut)}
+.pick-more-title{font:500 1.9rem/1.1 var(--display)}
+
+/* Shared page pieces */
+.band{padding-block:clamp(44px,7vw,92px)}
+.section-head{display:flex;flex-direction:column;gap:12px;margin-bottom:clamp(28px,4vw,44px);max-width:62ch}
+.section-head h2{font-size:clamp(2.3rem,5vw,3.5rem);line-height:1.02}
+.section-lede{color:var(--smoke);font-weight:300;font-size:1.08rem}
+.view-glow{background:
+  radial-gradient(circle at 90% 0%,color-mix(in srgb,var(--amber) 9%,transparent),transparent 34%),
+  radial-gradient(circle at 0% 30%,color-mix(in srgb,var(--plum) 16%,transparent),transparent 36%),
+  var(--ink)}
+.dlg-h{font:500 .72rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+
+/* Controls */
+.pour-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,560px)}
+.pour-opt{display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;background:var(--ink);border:1px solid var(--line-strong);border-radius:var(--radius);padding:14px 16px;color:var(--smoke);transition:border-color .2s,background .2s,color .2s;min-width:0}
+.pour-opt svg{width:30px;height:30px;flex:none}
+.pour-opt strong{display:block;font:500 1.12rem/1.15 var(--display);color:inherit}
+.pour-opt small{display:block;font-size:.78rem;letter-spacing:.04em;color:var(--dim)}
+.pour-opt:hover{border-color:color-mix(in srgb,var(--amber) 40%,var(--line))}
+.pour-opt[aria-pressed="true"]{background:var(--walnut-2);border-color:var(--amber);color:var(--parchment)}
+.pour-opt[aria-pressed="true"] svg{color:var(--amber)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--line-strong);border-radius:22px;background:var(--ink)}
+.seg button{background:transparent;border:0;border-radius:999px;padding:9px 14px;cursor:pointer;font:500 .74rem/1 var(--body);letter-spacing:.13em;text-transform:uppercase;color:var(--smoke);transition:background .2s,color .2s}
+.seg button:hover{color:var(--parchment)}
+.seg button[aria-pressed="true"]{background:var(--walnut-2);color:var(--parchment);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amber) 55%,transparent)}
+@media (max-width:520px){
+  .seg button{padding:8px 10px;letter-spacing:.08em;font-size:.7rem}
+  .pour-opt{padding:12px;gap:10px}
+  .pour-opt svg{width:24px;height:24px}
+}
+.result-count{font-size:.88rem;color:var(--dim);letter-spacing:.02em}
+
+/* Recipes index: the family tree */
+.index-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:8px}
+.tree-index{display:flex;flex-direction:column}
+.fam-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px clamp(24px,4vw,56px);padding-block:clamp(24px,3.5vw,36px);border-bottom:1px solid var(--line)}
+.fam-row:first-child{border-top:1px solid var(--line);margin-top:18px}
+@media (max-width:820px){.fam-row{grid-template-columns:minmax(0,1fr)}}
+.fam-row-head{display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-width:0}
+.fam-row-head h3{font-size:clamp(1.9rem,3.6vw,2.6rem);line-height:1.05}
+.fam-row-head h3 a{text-decoration:none;transition:color .2s}
+.fam-row-head h3 a:hover{color:var(--amber)}
+.fam-short{color:var(--smoke);font-weight:300}
+.drinks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;min-width:0}
+.drink{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0}
+.drink-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.drink-name{background:none;border:0;padding:0;text-align:left;cursor:pointer;font:500 1.32rem/1.2 var(--display);color:var(--parchment);transition:color .2s}
+.drink-name:hover{color:var(--amber)}
+.drink-tag{font:500 .64rem/1 var(--body);letter-spacing:.17em;text-transform:uppercase;color:var(--plum-soft)}
+.drink-meta{font-size:.88rem;color:var(--smoke)}
+.drink.is-riff{padding-left:26px}
+.drink.is-riff::before{content:"";position:absolute;left:6px;top:-14px;height:27px;width:13px;border-left:1px solid var(--tree);border-bottom:1px solid var(--tree)}
+.drink.is-riff:not(:last-child)::after{content:"";position:absolute;left:6px;top:0;bottom:-14px;border-left:1px solid var(--tree)}
+
+/* Family page */
+.fam-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end;margin-bottom:clamp(26px,4vw,40px)}
+@media (max-width:860px){.fam-head{grid-template-columns:minmax(0,1fr);align-items:start}}
+.fam-intro{display:flex;flex-direction:column;gap:12px;min-width:0}
+.fam-intro h2{font-size:clamp(2.6rem,6.4vw,4.4rem);line-height:1}
+.template{background:var(--walnut);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.formula{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.formula li{background:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.f-amt{font:500 1.28rem/1.1 var(--display);color:var(--amber);font-variant-numeric:tabular-nums}
+.f-role{font:500 .66rem/1.2 var(--body);letter-spacing:.15em;text-transform:uppercase;color:var(--parchment)}
+.f-ex{font-size:.8rem;color:var(--dim);line-height:1.3}
+.f-method{font-size:.9rem;color:var(--smoke)}
+.f-riff{font-size:.95rem;color:var(--smoke);line-height:1.5}
+.f-riff b{font-weight:500;color:var(--parchment)}
+.fam-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(26px,4vw,40px)}
+.tree{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);column-gap:44px;row-gap:28px;align-items:start}
+.tier{font:500 .7rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.trunk .card{position:relative;border-color:color-mix(in srgb,var(--plum) 70%,var(--line))}
+.trunk .card::after{content:"";position:absolute;left:100%;top:34px;width:44px;border-top:1px solid var(--tree)}
+.branches{display:flex;flex-direction:column;gap:20px;padding-left:28px}
+.branch{position:relative}
+.branch::before{content:"";position:absolute;left:-29px;top:-20px;bottom:0;border-left:1px solid var(--tree)}
+.branch::after{content:"";position:absolute;left:-29px;top:34px;width:29px;border-top:1px solid var(--tree)}
+.branch:first-child::before{top:34px}
+.branch:last-child::before{bottom:auto;height:54px}
+.branch:first-child:last-child::before{display:none}
+@media (max-width:860px){
+  .tree{grid-template-columns:minmax(0,1fr)}
+  .trunk .card::after{display:none}
+  .branches{padding-left:20px}
+  .branch::before,.branch::after{left:-21px}
+  .branch::after{width:21px}
+}
+.empty-note{color:var(--smoke);background:var(--walnut);border:1px dashed var(--line);border-radius:var(--radius);padding:20px}
+.fam-pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;border-top:1px solid var(--line);margin-top:clamp(36px,5vw,56px);padding-top:22px}
+.fam-pager a{display:flex;flex-direction:column;gap:6px;text-decoration:none;min-width:0}
+.fam-pager a.next{margin-left:auto;text-align:right;align-items:flex-end}
+.fam-pager small{font:500 .68rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.fam-pager span{font:500 1.5rem/1.15 var(--display);transition:color .2s}
+.fam-pager a:hover span{color:var(--amber)}
+
+/* Cards */
+.card{display:flex;flex-direction:column;gap:14px;background:var(--walnut);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 18px;min-width:0;transition:border-color .25s}
+.card:hover{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
+.riff{display:block;font:500 .7rem/1.3 var(--body);letter-spacing:.17em;text-transform:uppercase;color:var(--amber);text-decoration:none}
+a.riff:hover{color:var(--parchment)}
+.riff.classic{color:var(--plum-soft)}
+.card-name{font-size:1.62rem;line-height:1.1;margin-top:6px}
+.card-title{background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;line-height:inherit;color:var(--parchment);cursor:pointer;transition:color .2s}
+.card-title:hover{color:var(--amber)}
+.meta{color:var(--smoke);font-size:.86rem;margin-top:4px}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:10px 0 0}
+.chip{font:500 .66rem/1 var(--body);letter-spacing:.15em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 55%,transparent)}
+.chip-fall{color:var(--amber)}
+.chip-winter{color:var(--plum-soft)}
+.chip-spring{color:var(--sage)}
+.chip-summer{color:var(--citrus)}
+.chip-year{color:var(--smoke)}
+.blurb{color:var(--smoke);font-size:.95rem;line-height:1.55}
+.changed{font-size:.97rem;line-height:1.5;color:var(--parchment)}
+.changed span{display:block;font:500 .66rem/1 var(--body);letter-spacing:.17em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.spec{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.spec-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.spec-list li{display:grid;grid-template-columns:6.2rem minmax(0,1fr);gap:12px;align-items:baseline;font-size:.96rem;line-height:1.4}
+.amt{font-variant-numeric:tabular-nums;color:var(--amber);font-weight:500}
+.spec-list li.water .ing{font-style:italic;color:var(--smoke)}
+.spec-list li.water .amt{color:var(--smoke)}
+.batch-sum{font-size:.84rem;color:var(--smoke);line-height:1.5}
+.batch-sum strong{color:var(--parchment);font-weight:500}
+.per-label{font:500 .68rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:8px}
+.card-foot{margin-top:auto;padding-top:6px}
+.link-btn{display:inline-block;background:none;border:0;padding:6px 0 4px;cursor:pointer;color:var(--parchment);font:500 .74rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid color-mix(in srgb,var(--amber) 55%,transparent);transition:color .2s;text-decoration:none}
+.link-btn:hover{color:var(--amber)}
+
+/* Dialog */
+dialog.recipe{padding:0;border:1px solid var(--line);border-radius:10px;background:var(--walnut);color:var(--parchment);width:min(820px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain}
+dialog.recipe::backdrop{background:rgba(6,4,3,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.dlg-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(18px,4vw,36px);background:color-mix(in srgb,var(--walnut) 94%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.dlg-bar-name{font:italic 400 1rem/1.2 var(--display);color:var(--smoke);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dlg-close{flex:none;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;font:500 .72rem/1 var(--body);letter-spacing:.15em;text-transform:uppercase;color:var(--parchment)}
+.dlg-close:hover{border-color:var(--amber);color:var(--amber)}
+.dlg-body{padding:clamp(22px,4vw,40px) clamp(18px,4vw,36px) clamp(28px,4vw,44px);display:flex;flex-direction:column;gap:22px}
+.dlg-head{display:flex;flex-direction:column;gap:6px}
+.dlg-title{font-size:clamp(2.1rem,5.4vw,3.1rem);line-height:1.02;margin-top:4px}
+.dlg-blurb{color:var(--smoke);font-weight:300;font-size:1.05rem;max-width:60ch;margin-top:10px}
+.dlg-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:22px;background:var(--ink);padding:3px}
+.stepper button{width:34px;height:34px;border-radius:999px;border:0;background:transparent;cursor:pointer;font-size:1.1rem;color:var(--parchment)}
+.stepper button:hover{background:var(--walnut-2)}
+.stepper output{min-width:5.5rem;text-align:center;font-variant-numeric:tabular-nums;font-size:.9rem}
+.stepper input{width:4rem;min-width:0;background:transparent;border:0;padding:6px 0;font-size:1rem;text-align:center}
+.dlg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,40px)}
+@media (max-width:640px){.dlg-grid{grid-template-columns:minmax(0,1fr)}}
+.dlg-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dlg-col .dlg-h{margin-top:6px}
+.dlg-col .spec{border-top:0;padding-top:0}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:1.6rem minmax(0,1fr);gap:8px;line-height:1.5}
+.steps li::before{content:counter(s);font:italic 500 1.08rem/1.35 var(--display);color:var(--amber)}
+.garnish{font-size:.95rem;color:var(--smoke)}
+.garnish b{font-weight:500;color:var(--parchment)}
+.callout{font-size:.92rem;line-height:1.5;color:var(--parchment);background:color-mix(in srgb,var(--plum) 22%,var(--walnut));border:1px solid color-mix(in srgb,var(--plum) 55%,var(--line));border-radius:var(--radius);padding:12px 14px}
+.notes{margin:0;padding-left:1.1rem;display:grid;gap:6px;color:var(--smoke);font-size:.95rem}
+.notes li::marker{color:var(--amber)}
+.dlg-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:18px}
+.dlg-links .label{font:500 .7rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.dlg-links .label:not(:first-child){margin-left:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ink);border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px;font-size:.86rem;text-decoration:none;cursor:pointer;color:var(--parchment)}
+.pill:hover{border-color:var(--amber);color:var(--amber)}
+
+/* Calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}
+@media (max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--walnut);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,3vw,26px);display:flex;flex-direction:column;gap:16px;min-width:0}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field-label{font:500 .7rem/1.2 var(--body);letter-spacing:.17em;text-transform:uppercase;color:var(--dim)}
+.panel input,.panel select,.panel textarea{background:var(--ink);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;font-size:1rem;color:var(--parchment);min-width:0;width:100%}
+.panel input:focus,.panel select:focus,.panel textarea:focus{border-color:var(--amber);outline:none;box-shadow:0 0 0 1px var(--amber)}
+.panel .stepper input{border:0;box-shadow:none;width:4rem;background:transparent}
+.calc-rows{display:grid;gap:8px}
+.calc-row{display:grid;grid-template-columns:minmax(0,1fr) 5.4rem 5.6rem 2.4rem;gap:8px;align-items:center}
+.calc-remove{height:42px;border:1px solid var(--line-strong);border-radius:4px;background:transparent;cursor:pointer;color:var(--smoke);font-size:1.1rem}
+.calc-remove:hover{border-color:var(--ember);color:var(--parchment)}
+@media (max-width:520px){
+  .calc-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.6rem;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .calc-row input[type="text"]{grid-column:1/-1}
+}
+.calc-settings{display:grid;grid-template-columns:auto minmax(0,1.4fr) minmax(0,.8fr);gap:14px;align-items:end;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:620px){.calc-settings{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc-settings .field-method{grid-column:1/-1}}
+.table-wrap{overflow-x:auto}
+.calc-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+.calc-table th,.calc-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:baseline}
+.calc-table th{font:500 .68rem/1 var(--body);letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+.calc-table td:nth-child(n+2),.calc-table th:nth-child(n+2){text-align:right;white-space:nowrap}
+.calc-table td:nth-child(2){color:var(--amber)}
+.calc-table tr.water td{font-style:italic;color:var(--smoke)}
+.calc-table tfoot td,.calc-table tfoot th{border-bottom:0;padding-top:12px;font-weight:500;color:var(--parchment);font-size:.95rem;letter-spacing:normal;text-transform:none;font-family:var(--body)}
+.calc-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fact{background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.fact span{font:500 .66rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.fact strong{font:500 1.15rem/1.2 var(--display)}
+.calc-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.calc-status{font-size:.86rem;color:var(--smoke)}
+.copy-fallback{min-height:9rem;font-size:.88rem;line-height:1.5}
+.calc-tip{font-size:.88rem;color:var(--dim)}
+.calc-empty{color:var(--smoke);font-size:.95rem}
+
+/* Techniques */
+.tech-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:820px){.tech-grid{grid-template-columns:minmax(0,1fr)}}
+.tech{background:var(--walnut);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(20px,3vw,30px);display:flex;flex-direction:column;gap:14px;min-width:0;scroll-margin-top:84px}
+.tech h3{font-size:1.75rem;line-height:1.1}
+.tech .why{color:var(--smoke);font-weight:300}
+.tech-kit{list-style:none;margin:0;padding:12px 14px;display:grid;gap:4px;background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);font-size:.94rem}
+.tech-kit li{display:grid;grid-template-columns:7.4rem minmax(0,1fr);gap:10px}
+.tech-kit b{font-weight:500;color:var(--amber);font-variant-numeric:tabular-nums}
+.syrups{margin:0;display:grid;gap:14px}
+.syrups div{display:grid;gap:2px}
+.syrups dt{font:500 1.12rem/1.3 var(--display)}
+.syrups dd{margin:0;color:var(--smoke);font-size:.95rem}
+.example{font-size:.92rem;color:var(--parchment);background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;font-variant-numeric:tabular-nums}
+.example b{color:var(--amber);font-weight:500}
+.used-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:6px}
+.used-in .label{font:500 .68rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-right:2px}
+
+/* About */
+.about{background:
+  radial-gradient(circle at 92% 20%,color-mix(in srgb,var(--plum) 30%,transparent),transparent 42%),
+  radial-gradient(circle at 0% 100%,color-mix(in srgb,var(--amber) 10%,transparent),transparent 40%),
+  var(--ink)}
+.about-copy{display:flex;flex-direction:column;gap:18px;max-width:62ch}
+.about-copy h2{font-size:clamp(2.3rem,5vw,3.5rem);line-height:1.02}
+.about-copy p{color:var(--smoke);font-weight:300;font-size:1.08rem}
+.about-copy p.pull{font:italic 400 clamp(1.3rem,2.4vw,1.6rem)/1.35 var(--display);color:var(--parchment)}
+
+/* Instagram band: on every page */
+.ig-band{border-top:1px solid var(--line);background:
+  radial-gradient(circle at 12% 50%,color-mix(in srgb,var(--amber) 13%,transparent),transparent 34%),
+  radial-gradient(circle at 92% 30%,color-mix(in srgb,var(--plum) 32%,transparent),transparent 40%),
+  var(--bar)}
+.ig-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px clamp(20px,3.4vw,40px);align-items:center;padding-block:clamp(36px,5vw,60px)}
+.ig-avatar{width:108px;height:108px;max-width:100%;border-radius:50%;object-fit:cover;padding:4px;border:1px solid var(--amber);background:var(--ink);box-shadow:0 0 40px -8px color-mix(in srgb,var(--amber) 45%,transparent)}
+.ig-copy{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ig-handle{font-size:clamp(1.9rem,4.4vw,2.9rem);line-height:1.05;overflow-wrap:anywhere;user-select:all}
+.ig-copy p.ig-text{color:var(--smoke);font-weight:300;max-width:52ch}
+.ig-handle-x{font-size:clamp(1.3rem,2.8vw,1.8rem);line-height:1.1;margin-top:-2px;color:var(--parchment);overflow-wrap:anywhere}
+.ig-handle-x a{color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--amber) 45%,transparent)}
+.ig-handle-x a:hover{color:var(--amber)}
+.ig-actions{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+@media (max-width:760px){
+  .ig-inner{grid-template-columns:auto minmax(0,1fr)}
+  .ig-avatar{width:84px;height:84px}
+  .ig-actions{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+}
+
+/* The Week's Pour */
+.wb-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(24px,4vw,44px);border:1px solid color-mix(in srgb,var(--amber) 38%,var(--line));border-radius:var(--radius-lg,10px);background:radial-gradient(circle at 8% 40%,color-mix(in srgb,var(--amber) 14%,transparent),transparent 45%),radial-gradient(circle at 96% 20%,color-mix(in srgb,var(--plum) 30%,transparent),transparent 45%),var(--bar)}
+.wb-wk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:128px}
+.wb-wk-label{font:500 .72rem/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
+.wb-wk-num{font:italic 400 clamp(4.5rem,11vw,7.5rem)/1 var(--display);color:var(--parchment)}
+.wb-wk-date{font-size:.86rem;color:var(--dim)}
+.wb-copy{display:flex;flex-direction:column;gap:10px;min-width:0}
+.wb-name{font-size:clamp(2.2rem,5.4vw,3.6rem);line-height:1.04;overflow-wrap:anywhere}
+.wb-riff{font:italic 400 1.2rem/1.3 var(--display);color:var(--smoke)}
+.wb-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.wb-chip{font:500 .7rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--parchment);border:1px solid var(--line-strong,var(--line));border-radius:999px;padding:7px 12px}
+.wb-chip.new{border-color:var(--amber);color:var(--amber)}
+.wb-text{color:var(--smoke);font-weight:300;max-width:56ch}
+.wb-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.wb-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:clamp(32px,5vw,56px);padding:0;list-style:none;counter-reset:wb}
+.wb-how li{counter-increment:wb;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.wb-how li::before{content:counter(wb);font:italic 400 1.8rem/1 var(--display);color:var(--amber)}
+.wb-how b{font:500 .78rem/1.2 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--parchment)}
+.wb-how span{color:var(--smoke);font-size:.95rem;line-height:1.55}
+.wb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:20px}
+.wb-card{display:flex;flex-direction:column;gap:6px;padding:18px;border:1px solid var(--line);border-radius:var(--radius-lg,10px);background:var(--bar);min-width:0}
+.wb-card-date{font:500 .7rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.wb-card h3{font:400 1.4rem/1.15 var(--display);color:var(--parchment);overflow-wrap:anywhere}
+.wb-card p{color:var(--smoke);font-size:.92rem;line-height:1.5}
+.wb-card .wb-chips{margin-top:auto;padding-top:8px}
+.wb-card .link-btn{align-self:flex-start;margin-top:8px}
+.wb-strip{border-block:1px solid var(--line);background:var(--ink)}
+.wb-strip-inner{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding-block:16px}
+.wb-strip-inner .wb-strip-name{font:italic 400 1.25rem/1.2 var(--display);color:var(--parchment)}
+.wb-strip-inner a{margin-left:auto}
+@media (max-width:640px){.wb-hero{grid-template-columns:1fr;justify-items:start}.wb-wk{flex-direction:row;align-items:baseline;gap:12px;min-width:0}.wb-strip-inner a{margin-left:0}}
+
+/* This Year's Pours calendar */
+.cal-legend{list-style:none;margin:18px 0 0;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;border:1px solid var(--line);border-radius:var(--radius-lg,10px);background:var(--bar)}
+.cal-legend li{display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--smoke)}
+.cal-legend a{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
+.cal-legend a:hover{color:var(--parchment)}
+.cal-legend .n{color:var(--dim);font-variant-numeric:tabular-nums}
+.cal-sw{width:14px;height:14px;border-radius:4px;background:var(--c);flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.cal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:20px}
+.cal-month{border:1px solid var(--line);border-radius:var(--radius-lg,10px);padding:14px;background:var(--bar);min-width:0}
+.cal-month.has{border-color:color-mix(in srgb,var(--amber) 38%,var(--line))}
+.cal-month h3{font:400 1.2rem/1.1 var(--display);color:var(--parchment);margin:0 0 10px}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-dow{font:500 .62rem/1.6 var(--body);letter-spacing:.1em;color:var(--dim)}
+.cal-d{aspect-ratio:1;display:grid;place-items:center;font-size:.74rem;color:var(--dim);border-radius:5px;font-variant-numeric:tabular-nums}
+a.cal-d{color:var(--on);background:var(--c);text-decoration:none;font-weight:600}
+a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-offset:1px}
+.cal-d.today{box-shadow:inset 0 0 0 1px var(--amber)}
+.cal-list{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.cal-list a{display:flex;align-items:center;gap:8px;color:var(--parchment);text-decoration:none;font-size:.88rem;min-width:0}
+.cal-list a:hover .cal-nm{color:var(--amber)}
+.cal-list .cal-dt{color:var(--dim);font-size:.78rem;min-width:3.4em;white-space:nowrap}
+.cal-list .cal-sw{align-self:center}
+.cal-nm{overflow-wrap:anywhere}
+
+/* Footer */
+.site-footer{border-top:1px solid var(--line);background:var(--ink)}
+.footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 28px;padding-block:26px;font-size:.86rem;color:var(--dim)}
+.footer-inner .brand{font-size:1.1rem;color:var(--parchment)}
+.foot-link{color:var(--smoke);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--amber) 45%,transparent)}
+.foot-link:hover{color:var(--amber)}
+
+@media (prefers-reduced-motion:reduce){
+  .track{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#home">Craft <span class="amp">&amp;</span> Batched</a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="nav" aria-label="Main">
+      <div class="nav-fams" id="nav-fams"></div>
+      <a href="#weeks-pour" data-nav="weeks-pour">The Week&rsquo;s Pour</a>
+      <a href="#this-years-pours" data-nav="this-years-pours">This Year&rsquo;s Pours</a>
+      <a href="#recipes" data-nav="recipes">All recipes</a>
+      <a href="#batch-calculator" data-nav="batch-calculator">Batch calculator</a>
+      <a href="#techniques" data-nav="techniques">Techniques</a>
+      <a href="#about" data-nav="about">About</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="famnav" aria-label="Cocktail families">
+  <div class="wrap famnav-inner">
+    <span class="famnav-label">Families</span>
+    <div class="famnav-links" id="famnav-links"></div>
+  </div>
+</nav>
+
+<main id="content">
+
+  <!-- HOME -->
+  <div data-view="home">
+    <section class="feature" aria-label="This Week&rsquo;s Pour">
+      <div class="wrap feature-grid" id="dotm"></div>
+    </section>
+    <section class="picks" aria-labelledby="picks-title">
+      <div class="wrap">
+        <div class="picks-head">
+          <div class="section-head">
+            <p class="eyebrow">The archive</p>
+            <h2 id="picks-title">Past pours</h2>
+          </div>
+          <div class="car-nav">
+            <button type="button" class="car-btn" id="car-prev" aria-label="Scroll to earlier picks">&larr;</button>
+            <button type="button" class="car-btn" id="car-next" aria-label="Scroll to more picks">&rarr;</button>
+          </div>
+        </div>
+        <div class="track" id="picks-track" tabindex="0" role="region" aria-labelledby="picks-title"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- THE WEEKEND BOTTLE -->
+  <section class="band view-glow" data-view="weeks-pour" hidden aria-labelledby="wb-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">New every Sunday</p>
+        <h2 id="wb-title">The Week&rsquo;s Pour</h2>
+        <p class="section-lede">One classic, reimagined, and made from what&rsquo;s on my own back bar. Each week I write it two ways: a single glass for tonight and a bottle for eight, ready to chill and pour.</p>
+      </div>
+      <div id="wb-hero"></div>
+      <ol class="wb-how">
+        <li><b>Pick a classic</b><span>Every drink is a riff on a great cocktail, or the classic itself when a new bottle deserves it.</span></li>
+        <li><b>Use what&rsquo;s on the shelf</b><span>I build from the bottles already in my bar. Anything extra stays to one or two easy buys.</span></li>
+        <li><b>One glass, one bottle</b><span>Both recipes land in the Instagram caption and in a short thread on X, so you can make either from the post alone.</span></li>
+      </ol>
+      <div class="section-head" style="margin-top:clamp(36px,6vw,64px)">
+        <p class="eyebrow">The archive</p>
+        <h2>Past pours</h2>
+      </div>
+      <div class="wb-grid" id="wb-grid"></div>
+    </div>
+  </section>
+
+  <!-- THIS YEAR'S POURS (its own page) -->
+  <section class="band view-glow" data-view="this-years-pours" hidden aria-labelledby="cal-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" id="cal-eyebrow">The log</p>
+        <h2 id="cal-title">This Year&rsquo;s Pours</h2>
+        <p class="section-lede">Every Sunday pour this year, colored by its cocktail family. Tap a date or a name to open the recipe.</p>
+      </div>
+      <ul class="cal-legend" id="cal-legend" aria-label="Color key by cocktail family"></ul>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+  </section>
+
+  <!-- RECIPES INDEX -->
+  <section class="band view-glow" data-view="recipes" hidden aria-labelledby="recipes-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">All recipes</p>
+        <h2 id="recipes-title">The family tree</h2>
+        <p class="section-lede">Every drink here descends from a classic. Open a family to learn its template, then see what each riff changes. Every recipe comes as a single pour or a party batch.</p>
+      </div>
+      <div class="index-bar">
+        <div class="seg" role="group" aria-label="Season">
+          <button type="button" data-season="all" aria-pressed="true">All seasons</button>
+          <button type="button" data-season="fall" aria-pressed="false">Fall</button>
+          <button type="button" data-season="winter" aria-pressed="false">Winter</button>
+          <button type="button" data-season="spring" aria-pressed="false">Spring</button>
+          <button type="button" data-season="summer" aria-pressed="false">Summer</button>
+        </div>
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+      </div>
+      <div class="tree-index" id="tree-index"></div>
+    </div>
+  </section>
+
+  <!-- FAMILY PAGE (filled per family) -->
+  <section class="band view-glow" data-view="family" id="family-view" hidden aria-labelledby="fam-title"></section>
+
+  <!-- BATCH CALCULATOR -->
+  <section class="band view-glow" data-view="batch-calculator" hidden aria-labelledby="calc-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Tool</p>
+        <h2 id="calc-title">Batch calculator</h2>
+        <p class="section-lede">Type in any single-serve spec. The calculator multiplies it out, adds the water that stirring or shaking would have given you, and tells you which bottle it fits.</p>
+      </div>
+      <div class="calc">
+        <div class="panel">
+          <div class="field">
+            <label class="field-label" for="calc-load">Start from a recipe</label>
+            <select id="calc-load"></select>
+          </div>
+          <p class="field-label" id="calc-ing-label">Single-serve spec</p>
+          <div id="calc-rows" class="calc-rows" role="group" aria-labelledby="calc-ing-label"></div>
+          <div><button type="button" id="calc-add" class="btn btn-ghost btn-sm">Add ingredient</button></div>
+          <div class="calc-settings">
+            <div class="field">
+              <label class="field-label" for="calc-servings">Drinks</label>
+              <div class="stepper">
+                <button type="button" data-calc-step="-1" aria-label="One fewer drink">&minus;</button>
+                <input id="calc-servings" type="number" min="1" max="200" step="1" value="5" inputmode="numeric">
+                <button type="button" data-calc-step="1" aria-label="One more drink">+</button>
+              </div>
+            </div>
+            <div class="field field-method">
+              <label class="field-label" for="calc-method">How it's served</label>
+              <select id="calc-method">
+                <option value="cube">Stirred, poured over a big cube (20%)</option>
+                <option value="up">Stirred, served up from the freezer (25%)</option>
+                <option value="ice">Shaken style, poured over fresh ice (20%)</option>
+                <option value="shakeup">Shaken style, served up (30%)</option>
+                <option value="none">Shaken to order with ice (no water)</option>
+                <option value="custom">Custom amount</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="calc-water">Water, % of mix</label>
+              <input id="calc-water" type="number" min="0" max="60" step="1" value="20" inputmode="decimal">
+            </div>
+          </div>
+        </div>
+        <div class="panel" aria-live="polite">
+          <p class="field-label">Your batch</p>
+          <div id="calc-result"></div>
+          <div class="calc-actions">
+            <button type="button" id="calc-copy" class="btn btn-primary btn-sm">Copy batch spec</button>
+            <span id="calc-status" class="calc-status" role="status"></span>
+          </div>
+          <textarea id="calc-copy-fallback" class="copy-fallback" readonly hidden aria-label="Batch spec text to copy"></textarea>
+          <p class="calc-tip">Cream, egg white, muddled fruit and fresh herbs stay out of the bottle. Add them to each drink as you serve.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNIQUES -->
+  <section class="band view-glow" data-view="techniques" hidden aria-labelledby="tech-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Behind the bar</p>
+        <h2 id="tech-title">Techniques</h2>
+        <p class="section-lede">The prep that turns a good spec into a great one. Make these ahead, then build drinks in seconds.</p>
+      </div>
+      <div class="tech-grid">
+        <article class="tech" id="batching">
+          <p class="eyebrow">Method</p>
+          <h3>Batching 101</h3>
+          <p class="why">A batched cocktail is a finished drink with the melt already measured in. Pour it over ice and it tastes the way it would from the shaker.</p>
+          <ol class="steps">
+            <li><span>Multiply every liquid by the number of drinks.</span></li>
+            <li><span>Add water at about 20% of the mix for drinks poured over ice. Skip the water if you'll shake each drink to order.</span></li>
+            <li><span>Keep cream, egg white, muddled fruit and herbs out of the bottle.</span></li>
+            <li><span>Mix citrus batches the day of the party. Spirit-only batches keep for weeks.</span></li>
+            <li><span>Chill the bottle and taste a pour over ice before guests arrive.</span></li>
+          </ol>
+          <p class="example"><b>8 Old Fashioneds:</b> about 547 mL of mix + 109 mL water = 656 mL, or just over 2¾ oz a pour. One dash of bitters is about 0.9 mL.</p>
+        </article>
+        <article class="tech" id="infusion">
+          <p class="eyebrow">Infusion</p>
+          <h3>Apple cinnamon bourbon</h3>
+          <p class="why">Dried apple and cinnamon in a bottle of bourbon. It takes a few days and almost no effort.</p>
+          <ul class="tech-kit">
+            <li><b>750 mL</b><span>Bourbon, one bottle</span></li>
+            <li><b>About 1 cup</b><span>Dried apple rings (dried, not fresh)</span></li>
+            <li><b>2</b><span>Cinnamon sticks</span></li>
+          </ul>
+          <ol class="steps">
+            <li><span>Combine everything in a clean jar and seal it.</span></li>
+            <li><span>Infuse at room temperature and taste daily.</span></li>
+            <li><span>Pull the cinnamon at 24–48 hours. Left longer, it turns bitter and tannic.</span></li>
+            <li><span>Leave the apple in for 2–3 days total, then strain through a coffee filter and rebottle.</span></li>
+          </ol>
+          <p class="why">Fresh apple adds water and browns, so stick with dried. Expect about 600–650 mL after straining.</p>
+          <p class="used-in" data-used="infusion"></p>
+        </article>
+        <article class="tech" id="fat-wash">
+          <p class="eyebrow">Fat wash</p>
+          <h3>Brown-butter bourbon</h3>
+          <p class="why">Toasted, nutty, pastry-like richness with no butter feel left in the glass. The freezer does most of the work.</p>
+          <ul class="tech-kit">
+            <li><b>2 Tbsp</b><span>Unsalted butter per 8 oz bourbon</span></li>
+            <li><b>6 Tbsp</b><span>Butter for a full 750 mL bottle</span></li>
+            <li><b>90–100 proof</b><span>Bourbon, plain or infused</span></li>
+          </ul>
+          <ol class="steps">
+            <li><span>Brown the butter in a light-colored pan over medium heat until amber and nutty, 5–8 minutes.</span></li>
+            <li><span>Cool to about 100–110°F, still liquid. Keep the browned bits.</span></li>
+            <li><span>Combine with the bourbon in a jar and shake well.</span></li>
+            <li><span>Rest 2–4 hours at room temperature, shaking now and then.</span></li>
+            <li><span>Freeze 12–24 hours, until the fat sets into a solid cap.</span></li>
+            <li><span>Lift off the cap and strain cold through a coffee filter. Refrigerate and use within about a month.</span></li>
+          </ol>
+          <p class="used-in" data-used="fat-wash"></p>
+        </article>
+        <article class="tech" id="syrups">
+          <p class="eyebrow">Sweeteners</p>
+          <h3>House syrups</h3>
+          <p class="why">Five syrups cover everything on this menu. Cool them fully and keep them in the fridge.</p>
+          <dl class="syrups">
+            <div><dt>Simple syrup (1:1)</dt><dd>Stir equal parts white sugar and hot water until dissolved.</dd></div>
+            <div><dt>Demerara syrup (1:1 and 2:1 rich)</dt><dd>Same method with demerara sugar. For rich syrup, use 2 parts sugar to 1 part hot water.</dd></div>
+            <div><dt>Cinnamon simple syrup</dt><dd>1 cup sugar, 1 cup water and 3 cinnamon sticks. Simmer 5 minutes, steep 30 minutes, strain.</dd></div>
+            <div><dt>Cinnamon-demerara syrup (1:1)</dt><dd>Make the cinnamon syrup with demerara sugar in place of white.</dd></div>
+            <div><dt>Cranberry syrup</dt><dd>1 cup each cranberries, sugar and water. Simmer 10 minutes, mash lightly, strain and chill.</dd></div>
+          </dl>
+          <p class="used-in" data-used="syrups"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="band about" data-view="about" hidden aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="about-copy">
+        <p class="eyebrow">About</p>
+        <h2 id="about-title">Good drinks are for everyone</h2>
+        <p class="pull">You don't need a fancy bar. A jigger, a shaker, a few good bottles and a little curiosity will do.</p>
+        <p>Craft &amp; Batched is a home bar notebook, shared. Every recipe starts as a spec, gets tasted and tuned, and is written down so anyone can make it. The menu is organized as a family tree: learn a classic, then see how each riff changes one or two things.</p>
+        <p>Every drink comes in two sizes: one glass, or a bottle for the people you like. Treat every amount as a starting point. Taste as you go and make it yours.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="ig-band" aria-labelledby="ig-title">
+  <div class="wrap ig-inner">
+    <img class="ig-avatar" src="hero.jpg" width="108" height="108" alt="">
+    <div class="ig-copy">
+      <p class="eyebrow">Follow along on Instagram &amp; X</p>
+      <h2 class="ig-handle" id="ig-title">@craftandbatched</h2>
+      <p class="ig-handle-x display"><a href="https://x.com/craftandbatched?s=11" target="_blank" rel="noopener">@CraftandBatched on X</a></p>
+      <p class="ig-text">New drinks, the Drink of the Month and behind-the-bar prep, with full specs in every post. Made one? Tag @craftandbatched so I can see it.</p>
+    </div>
+    <div class="ig-actions">
+      <a class="btn btn-primary" href="https://www.instagram.com/craftandbatched/" target="_blank" rel="noopener">Follow on Instagram <span aria-hidden="true">&#8599;</span></a>
+      <a class="btn btn-ghost" href="https://x.com/craftandbatched?s=11" target="_blank" rel="noopener">Follow on X <span aria-hidden="true">&#8599;</span></a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span class="brand">Craft <span class="amp">&amp;</span> Batched</span>
+    <span>For adults of legal drinking age. Please enjoy responsibly.</span>
+    <a class="foot-link" href="https://www.instagram.com/craftandbatched/" target="_blank" rel="noopener">Instagram: @craftandbatched</a>
+    <a class="foot-link" href="https://x.com/craftandbatched?s=11" target="_blank" rel="noopener">X: @CraftandBatched</a>
+    <span>&copy; 2026 Craft &amp; Batched</span>
+  </div>
+</footer>
+
+<dialog class="recipe" id="recipe-dialog" aria-labelledby="dlg-title">
+  <div class="dlg-bar">
+    <span class="dlg-bar-name" id="dlg-bar-name"></span>
+    <button type="button" class="dlg-close" id="dlg-close">Close</button>
+  </div>
+  <div class="dlg-body" id="dlg-body"></div>
+</dialog>
+
+<script type="application/json" id="weekly-data">
+{
+ "weeks": [
+  {
+   "date": "2026-12-06",
+   "name": "Amalfi Boulevardier",
+   "riff": "Boulevardier",
+   "base": "Bourbon",
+   "format": "Stirred",
+   "profile": "Bitter",
+   "glass": "Rocks, large cube",
+   "recipe": {
+    "id": "amalfi-boulevardier",
+    "name": "Amalfi Boulevardier",
+    "fam": "old-fashioneds",
+    "kind": "original",
+    "riff": "Boulevardier",
+    "seasons": [
+     "winter"
+    ],
+    "spirit": "Bourbon",
+    "method": "Stirred",
+    "glass": "Rocks glass, one large cube",
+    "art": {
+     "color": "#b5461f",
+     "g": [
+      "peel"
+     ]
+    },
+    "changed": "Sweet vermouth gives way to limoncello and a little rich syrup, and Peychaud's-style bitters replace the vermouth's herbal depth, so it reads like an old fashioned with a Boulevardier's bitter edge.",
+    "blurb": "Warm bourbon with bitter orange and a bright lemon sweetness, finished with a few dashes of anise-edged bitters. It drinks like an old fashioned with a sharper edge, and it suits a cold evening.",
+    "ing": [
+     {
+      "n": "Bourbon",
+      "oz": 2.5
+     },
+     {
+      "n": "Bitter red aperitivo",
+      "oz": 1
+     },
+     {
+      "n": "Limoncello",
+      "oz": 1
+     },
+     {
+      "n": "Rich simple syrup (2:1)",
+      "oz": 0.5,
+      "prep": "syrups"
+     },
+     {
+      "n": "Aromatic bitters, Peychaud's style",
+      "dash": 2
+     }
+    ],
+    "garnish": "Lemon peel, expressed over the drink and dropped in",
+    "steps": [
+     "Add the bourbon, aperitivo, limoncello, syrup and bitters to a mixing glass with ice.",
+     "Stir for about 30 seconds, until the glass is frosty.",
+     "Strain over one large cube in a chilled rocks glass.",
+     "Express a lemon peel over the drink and drop it in."
+    ],
+    "batch": {
+     "base": 8,
+     "rows": [
+      {
+       "n": "Bourbon",
+       "oz": 10
+      },
+      {
+       "n": "Bitter red aperitivo",
+       "oz": 4
+      },
+      {
+       "n": "Limoncello",
+       "oz": 4
+      },
+      {
+       "n": "Rich simple syrup (2:1)",
+       "oz": 2
+      },
+      {
+       "n": "Aromatic bitters, Peychaud's style",
+       "tsp": 1.5
+      },
+      {
+       "n": "Filtered water",
+       "oz": 4,
+       "water": true
+      }
+     ],
+     "serve": "Pour {pour} over one large cube and express a lemon peel over the drink.",
+     "note": "No fresh juice, so it keeps about 2 weeks in the fridge. A batch pour is smaller than the one-glass drink; pour 5½–6 oz for the full-size version."
+    },
+    "notes": [
+     "Too sweet? Take the syrup down to ¼ oz or leave it out, since limoncello brands vary.",
+     "Too bitter? Take the aperitivo to ¾ oz and add a little more bourbon."
+    ]
+   },
+   "id": "amalfi-boulevardier"
+  },
+  {
+   "date": "2026-11-29",
+   "name": "Slow Flambé",
+   "id": "slow-flambe",
+   "riff": "Hot Buttered Rum",
+   "base": "Aged rum + Jamaican overproof rum",
+   "format": "Warm",
+   "profile": "Rich / dessert",
+   "glass": "Glass mug",
+   "featured": "Homemade rich demerara syrup",
+   "recipe": {
+    "id": "slow-flambe",
+    "name": "Slow Flambé",
+    "fam": "duos-trios",
+    "kind": "original",
+    "riff": "Hot Buttered Rum",
+    "seasons": [
+     "winter"
+    ],
+    "spirit": "Aged rum & overproof rum",
+    "method": "Built hot",
+    "glass": "Glass mug, warmed",
+    "art": {
+     "color": "#94561f",
+     "top": "#d9a54a",
+     "g": []
+    },
+    "changed": "A splash of overproof rum joins the aged rum, and banana liqueur and cardamom bitters take the place of the usual spiced batter.",
+    "blurb": "Aged rum with a splash of Jamaican overproof, banana liqueur and cardamom, melted together with salted butter and hot water. A slow sipper for the coldest nights.",
+    "ing": [
+     {
+      "n": "Aged rum",
+      "oz": 1.75
+     },
+     {
+      "n": "Jamaican overproof rum",
+      "oz": 0.25
+     },
+     {
+      "n": "Banana liqueur",
+      "oz": 0.5
+     },
+     {
+      "n": "Rich demerara syrup (2:1)",
+      "oz": 0.5,
+      "prep": "syrups"
+     },
+     {
+      "n": "Cardamom bitters",
+      "dash": 2
+     },
+     {
+      "n": "Hot water, about 180°F",
+      "oz": 4,
+      "per": true
+     },
+     {
+      "n": "Salted butter",
+      "tsp": 1,
+      "solid": true,
+      "per": true
+     }
+    ],
+    "garnish": "Freshly grated nutmeg",
+    "steps": [
+     "Warm a glass mug with hot water, then empty it.",
+     "Add everything but the hot water and butter.",
+     "Top with the hot water, add the butter and stir until it melts.",
+     "Grate nutmeg over the top."
+    ],
+    "batch": {
+     "base": 8,
+     "rows": [
+      {
+       "n": "Aged rum",
+       "oz": 14
+      },
+      {
+       "n": "Jamaican overproof rum",
+       "oz": 2
+      },
+      {
+       "n": "Banana liqueur",
+       "oz": 4
+      },
+      {
+       "n": "Rich demerara syrup (2:1)",
+       "oz": 4
+      },
+      {
+       "n": "Cardamom bitters",
+       "tsp": 2
+      }
+     ],
+     "serve": "For each drink, pour {pour} of the base into a warmed mug, add 4 oz hot water (about 180°F) and 1 tsp salted butter, stir until it melts and grate nutmeg on top.",
+     "note": "No water goes in the bottle. Heat the water per glass, and keep it below a boil. The base keeps about a month in the fridge."
+    }
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "name": "Winterberry 75",
+   "id": "winterberry-75",
+   "riff": "French 75",
+   "base": "Gin",
+   "format": "Sparkling",
+   "profile": "Fruity",
+   "glass": "Flute",
+   "featured": "Homemade cranberry simple syrup",
+   "recipe": {
+    "id": "winterberry-75",
+    "name": "Winterberry 75",
+    "fam": "sours",
+    "kind": "original",
+    "riff": "French 75",
+    "seasons": [
+     "winter"
+    ],
+    "spirit": "Gin",
+    "method": "Shaken, topped with sparkling wine",
+    "glass": "Flute, chilled",
+    "art": {
+     "color": "#9e1b32",
+     "g": [
+      "cranberries"
+     ]
+    },
+    "changed": "Homemade cranberry syrup replaces the simple syrup, a little elderflower liqueur joins in and three cranberries go in the glass.",
+    "blurb": "Gin, lemon and homemade cranberry syrup with a touch of elderflower, topped with brut. Ruby red, dry and bright enough for a holiday toast.",
+    "ing": [
+     {
+      "n": "London dry gin",
+      "oz": 1.25
+     },
+     {
+      "n": "Fresh lemon juice",
+      "oz": 0.5
+     },
+     {
+      "n": "Cranberry syrup (homemade)",
+      "oz": 0.5
+     },
+     {
+      "n": "Elderflower liqueur",
+      "oz": 0.25
+     },
+     {
+      "n": "Brut sparkling wine, to top",
+      "oz": 3,
+      "per": true
+     }
+    ],
+    "garnish": "3 fresh cranberries",
+    "steps": [
+     "Add everything but the wine to a shaker with ice.",
+     "Shake for about 10 seconds.",
+     "Strain into a chilled flute.",
+     "Top with the sparkling wine.",
+     "Drop in 3 fresh cranberries."
+    ],
+    "batch": {
+     "base": 8,
+     "rows": [
+      {
+       "n": "London dry gin",
+       "oz": 10
+      },
+      {
+       "n": "Fresh lemon juice, strained",
+       "oz": 4
+      },
+      {
+       "n": "Cranberry syrup (homemade)",
+       "oz": 4
+      },
+      {
+       "n": "Elderflower liqueur",
+       "oz": 2
+      },
+      {
+       "n": "Filtered water",
+       "oz": 4,
+       "water": true
+      }
+     ],
+     "steps": [
+      "Stir everything together in a pitcher.",
+      "Funnel into a clean bottle and seal it.",
+      "Chill for at least 4 hours before serving."
+     ],
+     "serve": "Pour {pour} into a chilled flute, top with 3 oz brut sparkling wine and drop in 3 cranberries.",
+     "note": "The wine goes in each glass, never the bottle. With fresh lemon in it, the batch keeps 1–2 days."
+    }
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "name": "Almond Snowdrift",
+   "id": "almond-snowdrift",
+   "riff": "Brandy Milk Punch",
+   "base": "Cognac",
+   "format": "Milk punch",
+   "profile": "Rich / dessert",
+   "glass": "Highball, cubes",
+   "recipe": {
+    "id": "almond-snowdrift",
+    "name": "Almond Snowdrift",
+    "fam": "duos-trios",
+    "kind": "original",
+    "riff": "Brandy Milk Punch",
+    "seasons": [
+     "winter"
+    ],
+    "spirit": "Cognac",
+    "method": "Shaken",
+    "glass": "Highball, fresh ice",
+    "art": {
+     "color": "#d8c3a0",
+     "top": "#f5ecdc",
+     "g": []
+    },
+    "changed": "Amaretto and black walnut bitters stand in for the vanilla, and demerara replaces the simple syrup.",
+    "blurb": "Cognac and amaretto shaken hard with cold milk until frothy, with black walnut bitters and fresh nutmeg on top. Creamy and nutty.",
+    "ing": [
+     {
+      "n": "Cognac",
+      "oz": 1.75
+     },
+     {
+      "n": "Amaretto",
+      "oz": 0.5
+     },
+     {
+      "n": "Demerara syrup (1:1)",
+      "oz": 0.5,
+      "prep": "syrups"
+     },
+     {
+      "n": "Black walnut bitters",
+      "dash": 2
+     },
+     {
+      "n": "Cold whole milk",
+      "oz": 3,
+      "per": true
+     }
+    ],
+    "garnish": "Freshly grated nutmeg",
+    "steps": [
+     "Add everything to a shaker with ice.",
+     "Shake hard for 10–15 seconds to froth the milk.",
+     "Strain over fresh ice in a highball.",
+     "Grate nutmeg over the top."
+    ],
+    "batch": {
+     "base": 8,
+     "rows": [
+      {
+       "n": "Cognac",
+       "oz": 14
+      },
+      {
+       "n": "Amaretto",
+       "oz": 4
+      },
+      {
+       "n": "Demerara syrup (1:1)",
+       "oz": 4
+      },
+      {
+       "n": "Black walnut bitters",
+       "tsp": 2
+      }
+     ],
+     "serve": "For each drink, shake {pour} of the base with 3 oz cold milk and ice, strain over fresh ice and grate nutmeg on top.",
+     "note": "Milk stays out of the bottle. Chill the base at least 2 hours. It keeps about a month in the fridge."
+    }
+   }
+  },
+  {
+   "date": "2026-11-25",
+   "name": "Thanksgiving Añejo Margarita",
+   "id": "thanksgiving-anejo-margarita",
+   "riff": "Margarita",
+   "base": "Añejo tequila",
+   "format": "Shaken",
+   "profile": "Bright citrus",
+   "glass": "Rocks, half cinnamon-sugar rim"
+  },
+  {
+   "date": "2026-11-23",
+   "name": "Apple Pie Old Fashioned",
+   "id": "apple-pie-old-fashioned",
+   "riff": "Old Fashioned",
+   "base": "Spiced rum + apple brandy + bourbon",
+   "format": "Stirred",
+   "profile": "Spiced",
+   "glass": "Rocks, large cube"
+  },
+  {
+   "date": "2026-11-14",
+   "name": "Old Ember",
+   "id": "old-ember",
+   "riff": "Old Fashioned",
+   "base": "Bourbon + cognac",
+   "format": "Stirred",
+   "profile": "Spiced",
+   "glass": "Rocks, large cube"
+  },
+  {
+   "date": "2026-11-14",
+   "name": "Apple Cinnamon Old Fashioned",
+   "id": "apple-cinnamon-old-fashioned",
+   "riff": "Old Fashioned",
+   "base": "Bourbon (apple-cinnamon infused)",
+   "format": "Stirred",
+   "profile": "Spiced",
+   "glass": "Rocks, large cube"
+  }
+ ]
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Families: the site's main structure ---------- */
+  var FAMILIES = [
+    { id:"old-fashioneds", name:"Old Fashioneds",
+      lede:"Spirit, sugar, bitters and a little water. The oldest template on the menu, and the easiest one to make your own.",
+      short:"Spirit, sugar and bitters, stirred over a big cube.",
+      method:"Stirred · served over one large cube",
+      formula:[{amt:"2 oz",role:"Spirit",ex:"Bourbon or rye"},{amt:"¼ oz",role:"Sweetener",ex:"Rich demerara syrup"},{amt:"2 dashes",role:"Bitters",ex:"Angostura"}],
+      riff:"Split the base spirit, swap the syrup or change the bitters. Change one part at a time and taste." },
+    { id:"martinis-manhattans", name:"Martinis & Manhattans",
+      lede:"Spirit and vermouth, stirred ice-cold and served up. The spirit carries the drink and the vermouth shapes it.",
+      short:"Spirit and vermouth, stirred and served up.",
+      method:"Stirred · served up in a chilled glass",
+      formula:[{amt:"2½ oz",role:"Spirit",ex:"Gin"},{amt:"½ oz",role:"Vermouth",ex:"Dry vermouth"},{amt:"1 dash",role:"Bitters",ex:"Orange, optional"}],
+      riff:"Swap the spirit, change the vermouth or its ratio, or add a bar spoon of liqueur. The Manhattan is the same idea with whiskey, sweet vermouth and Angostura." },
+    { id:"sours", name:"Sours",
+      lede:"Spirit, citrus and sugar, shaken hard. Get the sour and sweet in balance and you can build almost anything on top.",
+      short:"Spirit, citrus and sugar, shaken.",
+      method:"Shaken · served over fresh ice",
+      formula:[{amt:"2 oz",role:"Spirit",ex:"Bourbon"},{amt:"¾ oz",role:"Citrus",ex:"Fresh lemon"},{amt:"¾ oz",role:"Sweetener",ex:"Simple syrup"},{amt:"1",role:"Egg white",ex:"Optional, for foam"}],
+      riff:"Swap the spirit, trade some of the syrup for a fruit syrup or juice, or add bitters. Keep the citrus and sweetener in balance." },
+    { id:"margaritas-sidecars", name:"Margaritas & Sidecars",
+      lede:"A spirit, fresh citrus and orange liqueur, shaken. The orange liqueur does the sweetening, and that's what sets this family apart from the sours.",
+      short:"Spirit, citrus and orange liqueur, shaken.",
+      method:"Shaken · over fresh ice or served up",
+      formula:[{amt:"2 oz",role:"Spirit",ex:"Blanco tequila"},{amt:"1 oz",role:"Citrus",ex:"Fresh lime"},{amt:"¾ oz",role:"Orange liqueur",ex:"Cointreau"}],
+      riff:"Change the base spirit, swap the citrus, add a seasonal juice or change the rim. The Sidecar is the same build with cognac and lemon, served up." },
+    { id:"duos-trios", name:"Duos & Trios",
+      lede:"A spirit softened by a liqueur makes a duo. Add cream and it becomes a trio. Smooth, rich drinks for after dinner and cold nights.",
+      short:"Spirit and liqueur. Add cream for a trio.",
+      method:"Built over ice · cream floated on top for a trio",
+      formula:[{amt:"2 oz",role:"Spirit",ex:"Vodka"},{amt:"1 oz",role:"Liqueur",ex:"Coffee liqueur"},{amt:"+ 1 oz",role:"Cream",ex:"Makes it a trio"}],
+      riff:"Swap the liqueur, add a flavored syrup or purée, or shake the trio for a frothier texture." },
+    { id:"smashes-juleps", name:"Smashes & Juleps",
+      lede:"Spirit, citrus, sugar and fresh herbs over crushed ice. Built for warm days and easy to riff with fruit.",
+      short:"Spirit, citrus, sugar and mint over crushed ice.",
+      method:"Muddled and shaken · served over crushed ice",
+      formula:[{amt:"2 oz",role:"Spirit",ex:"Bourbon"},{amt:"¾ oz",role:"Citrus",ex:"Fresh lemon"},{amt:"¾ oz",role:"Sweetener",ex:"Simple syrup"},{amt:"8 leaves",role:"Herb",ex:"Mint, pressed"}],
+      riff:"Muddle in seasonal fruit, use a spiced syrup or swap the herb." },
+    { id:"highballs", name:"Highballs",
+      lede:"A spirit, plenty of ice and something bubbly, in a tall glass. The easiest drinks on the menu to serve a crowd.",
+      short:"Spirit topped with soda, built tall over ice.",
+      method:"Built over ice · served tall",
+      formula:[{amt:"2 oz",role:"Spirit",ex:"Whisky"},{amt:"4 oz",role:"Bubbles",ex:"Cold soda water"},{amt:"1",role:"Garnish",ex:"Lemon peel, optional"}],
+      riff:"Change the spirit, use a flavored soda or ginger beer, or add citrus and a pinch of salt. Keep everything ice-cold so the bubbles last." },
+    { id:"originals", name:"Originals",
+      lede:"New drinks that don't descend from a single classic.",
+      short:"New drinks with no single parent." }
+  ];
+
+  /* ---------- Drink of the Month: newest first. The first entry is the current pick. ---------- */
+  var DOTM = [
+    { month:"2026-11", id:"old-ember", photo:"hero.jpg", caption:"By the glass and by the bottle",
+      alt:"An amber old fashioned in a cut-crystal glass beside a swing-top bottle labeled Craft & Batched, with an orange peel being flamed above the glass",
+      note:"The house pour. Bourbon, cognac and a little cinnamon heat for the first cold nights of the year." },
+    { month:"2026-10", id:"pumpkin-spice-white-russian", note:"Pumpkin season in a rocks glass, shaken creamy with real purée." },
+    { month:"2026-09", id:"apple-cinnamon-whiskey-smash", note:"Fresh apple and mint to carry the last warm days into fall." },
+    { month:"2026-08", id:"whiskey-smash", note:"Mint, lemon and bourbon over crushed ice for the hottest month." },
+    { month:"2026-07", id:"margarita", note:"Three ingredients and a salted rim for backyard nights." },
+    { month:"2026-06", id:"whiskey-sour", note:"Bright, tart and easy to batch for the first parties of summer." }
+  ];
+
+  /* ---------- Recipe library ---------- */
+  var RECIPES = [
+    { id:"old-ember", name:"Old Ember", fam:"old-fashioneds", kind:"original", riff:"Old Fashioned", seasons:["fall","winter"],
+      spirit:"Bourbon & cognac", method:"Stirred", glass:"Rocks glass, one large cube",
+      art:{color:"#b8611c", g:["peel"]},
+      changed:"Splits the bourbon with cognac, adds cinnamon whiskey and swaps in tobacco bitters.",
+      blurb:"A split-base old fashioned. Bourbon brings vanilla and caramel, cognac brings fruit, cinnamon whiskey adds warmth and tobacco bitters leave an earthy edge.",
+      ing:[{n:"Bourbon",oz:1.5},{n:"Cognac",oz:1},{n:"Cinnamon whiskey",oz:0.5},{n:"Demerara syrup (2:1)",oz:0.5,prep:"syrups"},{n:"Aromatic bitters, such as Angostura",dash:2},{n:"Tobacco bitters",dash:2}],
+      garnish:"Orange peel, expressed over the glass and dropped in",
+      steps:["Add everything to a mixing glass with ice.","Stir for about 30 seconds.","Strain over one large ice cube.","Express the orange peel over the drink and drop it in."],
+      batch:{servings:5, water:0.2, serve:"Chill the bottle. Pour {pour} over one large cube, then express an orange peel and drop it in."},
+      notes:["Sweetened cinnamon whiskey adds sugar of its own. Start the syrup at ¼ oz and add more to taste.","If the cinnamon buries the cognac, drop the cinnamon whiskey to ¼ oz.","Start the tobacco bitters at 2 dashes. Go to 3 if the note disappears behind the cinnamon."] },
+
+    { id:"apple-cinnamon-old-fashioned", name:"Apple Cinnamon Old Fashioned", fam:"old-fashioneds", kind:"original", riff:"Old Fashioned", seasons:["fall"],
+      spirit:"Apple cinnamon bourbon", method:"Stirred", glass:"Rocks glass, one large cube",
+      art:{color:"#a9561b", g:["cinnamon","peel"]},
+      changed:"Uses house-infused apple cinnamon bourbon, a touch of coffee liqueur and chocolate bitters.",
+      blurb:"House-infused apple cinnamon bourbon with a touch of coffee liqueur, demerara and chocolate bitters. Cozy without tipping into sweet.",
+      ing:[{n:"Apple cinnamon bourbon",oz:2,prep:"infusion"},{n:"Coffee liqueur",oz:0.25},{n:"Demerara syrup (1:1)",tsp:0.5,prep:"syrups"},{n:"Chocolate bitters",dash:2},{n:"Angostura or orange bitters",dash:1}],
+      garnish:"Orange peel, plus a dried apple slice or cinnamon stick",
+      steps:["Add everything to a mixing glass with ice.","Stir for about 30 seconds.","Strain over one large ice cube.","Express an orange peel over the top. Flame it first for a toasty note.","Garnish with a dried apple slice or cinnamon stick."],
+      batch:{base:8, rows:[{n:"Apple cinnamon bourbon",ml:515},{n:"Coffee liqueur",ml:65},{n:"Demerara syrup (1:1)",ml:21},{n:"Chocolate bitters",ml:16},{n:"Angostura or orange bitters",ml:8},{n:"Filtered water",ml:125,water:true}],
+        serve:"Chill the bottle. Pour {pour} over one large cube, express an orange peel and garnish. It's already diluted, so skip the stir.",
+        note:"One infused 750 mL bottle strains down to about 600–650 mL, which covers this batch."},
+      notes:["Coffee liqueur counts as part of the sweetener. Taste, then move the demerara up or down, or drop it.","For a richer, pastry-like version, swap in brown-butter fat-washed bourbon and cut the demerara to a bar spoon."],
+      extraPrep:["fat-wash"] },
+
+    { id:"apple-pie-old-fashioned", name:"Apple Pie Old Fashioned", fam:"old-fashioneds", kind:"original", riff:"Old Fashioned", seasons:["fall"],
+      spirit:"Spiced rum, apple brandy & bourbon", method:"Stirred", glass:"Rocks glass, one large cube",
+      art:{color:"#9c4b19", g:["peel"]},
+      changed:"Spiced rum and apple brandy take the lead, bourbon moves to backup and the syrup gets cinnamon.",
+      blurb:"Spiced rum leads, apple brandy brings the fruit and a little bourbon adds backbone. Built as a bottle first.",
+      ing:[{n:"Spiced rum",oz:1},{n:"Apple brandy",oz:0.75},{n:"Bourbon",oz:0.5},{n:"Cinnamon-demerara syrup (1:1)",tsp:1.25,prep:"syrups"},{n:"Angostura bitters",dash:2},{n:"Black walnut or chocolate bitters",dash:1}],
+      garnish:"Orange peel, expressed",
+      steps:["Add everything to a mixing glass with ice.","Stir for about 30 seconds.","Strain over one large ice cube.","Express an orange peel over the top."],
+      batch:{base:8, rows:[{n:"Spiced rum",ml:220},{n:"Apple brandy",ml:170},{n:"Bourbon",ml:90},{n:"Cinnamon-demerara syrup (1:1)",ml:45},{n:"Angostura bitters",ml:10},{n:"Black walnut or chocolate bitters",ml:8},{n:"Filtered water",ml:207,water:true}],
+        serve:"Chill the bottle. Pour {pour} over one large cube and express an orange peel."},
+      notes:["The single pour is scaled up from the bottle, so it runs a little bigger than one bottled pour.","The spiced rum and apple brandy drive the flavor. Use ones you like on their own."] },
+
+    { id:"thanksgiving-anejo-margarita", name:"Thanksgiving Añejo Margarita", fam:"margaritas-sidecars", kind:"original", riff:"Margarita", seasons:["fall"],
+      spirit:"Añejo tequila", method:"Shaken", glass:"Rocks glass, fresh ice, half cinnamon-sugar rim",
+      art:{color:"#dc983f", g:["rim","wheel-orange"]},
+      changed:"Aged tequila, lemon and orange juice in place of lime, apple cider and maple, and a cinnamon-sugar rim.",
+      blurb:"Aged tequila with apple cider, lemon, orange and a little maple, under a cinnamon-sugar and sea salt rim.",
+      ing:[{n:"Añejo tequila",oz:1.5},{n:"Orange liqueur, such as Cointreau or Grand Marnier",oz:0.75},{n:"Fresh lemon juice",oz:0.75},{n:"Fresh orange juice",oz:0.5},{n:"Apple cider",oz:0.75},{n:"Maple syrup",tsp:1},{n:"Fine sea salt",txt:"Tiny pinch"}],
+      garnish:"Orange wheel or apple slice, and a rosemary sprig",
+      steps:["Mix 1 tsp sugar, ⅛ tsp cinnamon and a few flakes of sea salt on a small plate.","Rub a lemon wedge around half the rim, then dip it in the mix.","Fill the glass with fresh ice.","Shake everything with ice for 10–15 seconds.","Strain into the glass and garnish."],
+      batch:{base:5, rows:[{n:"Añejo tequila",ml:210},{n:"Orange liqueur",ml:105},{n:"Fresh lemon juice",ml:105},{n:"Fresh orange juice",ml:70},{n:"Apple cider",ml:100},{n:"Maple syrup",ml:30},{n:"Fine sea salt",txt:"Small pinch"},{n:"Cold filtered water",ml:130,water:true}],
+        steps:["Stir the water, maple syrup and salt until dissolved.","Juice the lemons and oranges, then fine-strain.","Funnel everything into a bottle with room to shake.","Seal, shake well and refrigerate for at least 2 hours."],
+        serve:"Rim each glass, fill it with fresh ice, shake the bottle and pour {pour}.",
+        note:"Mix it the day of the party. To prep ahead, combine everything except the juices and add them that day."},
+      notes:["Too tart? Add a little maple. Too sweet? Add a little lemon."] },
+
+    { id:"spiced-pear-gin", name:"Spiced Pear Gin", fam:"sours", kind:"original", riff:"Gin Sour", seasons:["fall"],
+      spirit:"Gin", method:"Shaken", glass:"Rocks glass, fresh ice",
+      art:{color:"#d9c47c", g:["pear"]},
+      changed:"Gin for the base, with pear juice and spiced pear liqueur standing in for the syrup.",
+      blurb:"Gin and pear juice, sharpened with lemon and deepened with a spiced pear liqueur.",
+      ing:[{n:"Gin",oz:2},{n:"Pear juice",oz:1.5},{n:"Spiced pear liqueur",oz:0.5},{n:"Fresh lemon juice",oz:0.5}],
+      garnish:"Pear slice and a thyme sprig",
+      steps:["Shake everything with ice for 10–15 seconds.","Strain over fresh ice.","Garnish with a pear slice and thyme."],
+      batch:{base:8, rows:[{n:"Gin",oz:16},{n:"Pear juice",oz:12},{n:"Spiced pear liqueur",oz:4},{n:"Fresh lemon juice",oz:4},{n:"Filtered water",oz:7,water:true}],
+        serve:"Swirl the chilled bottle, then pour {pour} over fresh ice and garnish.",
+        note:"Citrus fades within a day. Mix this one the day of the party."} },
+
+    { id:"cranberry-bourbon-sour", name:"Cranberry Bourbon Sour", fam:"sours", kind:"original", riff:"Whiskey Sour", seasons:["fall","winter"],
+      spirit:"Bourbon", method:"Shaken", glass:"Rocks glass, fresh ice",
+      art:{color:"#8f1d24", g:["cranberries","wheel-orange"]},
+      changed:"Cranberry juice joins the lemon, cranberry syrup replaces simple and orange bitters go in.",
+      blurb:"Tart cranberry and lemon over bourbon, rounded out with a quick homemade cranberry syrup and orange bitters.",
+      ing:[{n:"Bourbon",oz:2},{n:"Cranberry juice, 100% and tart",oz:1},{n:"Fresh lemon juice",oz:0.5},{n:"Cranberry syrup",oz:0.75,prep:"syrups"},{n:"Orange bitters",dash:2}],
+      garnish:"A few cranberries, an orange wheel and rosemary",
+      steps:["Shake everything with ice for 10–15 seconds.","Strain over fresh ice.","Garnish with cranberries, an orange wheel and rosemary."],
+      batch:{base:8, rows:[{n:"Bourbon",oz:16},{n:"Cranberry juice",oz:8},{n:"Fresh lemon juice",oz:4},{n:"Cranberry syrup",oz:6},{n:"Orange bitters",tsp:2},{n:"Filtered water",oz:7,water:true}],
+        serve:"Swirl the chilled bottle, then pour {pour} over fresh ice and garnish.",
+        note:"Citrus fades within a day. Mix this one the day of the party."},
+      notes:["Using sweetened cranberry juice cocktail? Cut the syrup to ½ oz."] },
+
+    { id:"pumpkin-spice-white-russian", name:"Pumpkin Spice White Russian", fam:"duos-trios", kind:"original", riff:"White Russian", seasons:["fall"],
+      spirit:"Vodka", method:"Shaken, fine-strained", glass:"Short rocks glass, fresh ice",
+      art:{color:"#c48a55", g:["whip","cinnamon"]},
+      changed:"Adds pumpkin purée, pumpkin spice syrup and pie spice, and gets shaken instead of built.",
+      blurb:"The White Russian goes to the pumpkin patch: real pumpkin purée, pumpkin spice syrup and pie spice, shaken creamy.",
+      ing:[{n:"Vodka",oz:1.5},{n:"Coffee liqueur",oz:1},{n:"Pumpkin spice syrup",oz:0.5},{n:"Heavy cream",oz:1,per:true},{n:"Pumpkin purée",tbsp:1,solid:true,per:true},{n:"Pumpkin pie spice",tsp:0.25,solid:true,per:true}],
+      garnish:"Whipped cream and a cinnamon stick",
+      steps:["Add everything to a shaker with ice.","Shake hard for about 15 seconds so the purée fully blends.","Fine-strain over fresh ice.","Top with whipped cream and a cinnamon stick."],
+      batch:{base:8, rows:[{n:"Vodka",oz:12},{n:"Coffee liqueur",oz:8},{n:"Pumpkin spice syrup",oz:4}],
+        serve:"For each drink, shake {pour} of the base with the cream, purée, spice and ice. Fine-strain over fresh ice.",
+        note:"Dairy stays out of the bottle. The base keeps, and the cream goes in to order."} },
+
+    { id:"apple-cinnamon-whiskey-smash", name:"Apple Cinnamon Whiskey Smash", fam:"smashes-juleps", kind:"original", riff:"Whiskey Smash", seasons:["fall"],
+      spirit:"Bourbon", method:"Muddled and shaken", glass:"Rocks glass, fresh ice",
+      art:{color:"#c98b3b", g:["cinnamon","mint"]},
+      changed:"Apple slices and cider join the mint, and cinnamon syrup replaces simple.",
+      blurb:"Fresh apple and mint muddled together, then shaken with bourbon, cider, lemon and cinnamon syrup.",
+      ing:[{n:"Bourbon",oz:2},{n:"Apple cider",oz:1},{n:"Fresh lemon juice",oz:0.75},{n:"Cinnamon simple syrup",oz:0.5,prep:"syrups"},{n:"Thin apple slices",txt:"3",per:true},{n:"Mint leaves",txt:"6",per:true}],
+      garnish:"Apple slice, mint sprig and a cinnamon stick",
+      steps:["Gently muddle the apple slices and mint in a shaker.","Add the rest with ice and shake for 10–15 seconds.","Double-strain over fresh ice.","Garnish with an apple slice, mint and a cinnamon stick."],
+      batch:{base:8, rows:[{n:"Bourbon",oz:16},{n:"Apple cider",oz:8},{n:"Fresh lemon juice",oz:6},{n:"Cinnamon simple syrup",oz:4}],
+        serve:"For each drink, muddle the apple and mint, add {pour} of the batch and ice, shake and double-strain over fresh ice.",
+        note:"Citrus fades within a day. Mix the batch the day of the party."} },
+
+    { id:"old-fashioned", name:"Old Fashioned", fam:"old-fashioneds", kind:"classic", seasons:["year"],
+      spirit:"Bourbon or rye", method:"Stirred", glass:"Rocks glass, one large cube",
+      art:{color:"#a85a1c", g:["peel"]},
+      blurb:"Spirit, sugar, bitters and water. The template behind every old fashioned on this menu.",
+      ing:[{n:"Bourbon or rye",oz:2},{n:"Rich demerara syrup (2:1)",oz:0.25,prep:"syrups"},{n:"Angostura bitters",dash:2}],
+      garnish:"Orange peel, expressed",
+      steps:["Add everything to a mixing glass with ice.","Stir for about 30 seconds.","Strain over one large ice cube.","Express an orange peel over the top and drop it in."],
+      batch:{servings:8, water:0.2, serve:"Chill the bottle. Pour {pour} over one large cube and express an orange peel."} },
+
+    { id:"margarita", name:"Margarita", fam:"margaritas-sidecars", kind:"classic", seasons:["year"],
+      spirit:"Blanco tequila", method:"Shaken", glass:"Rocks glass, fresh ice",
+      art:{color:"#ddd184", g:["salt","wheel-lime"]},
+      blurb:"Tequila, lime and orange liqueur in balance. Salt the rim, or don't.",
+      ing:[{n:"Blanco tequila",oz:2},{n:"Fresh lime juice",oz:1},{n:"Orange liqueur, such as Cointreau",oz:0.75}],
+      garnish:"Lime wheel, with a salted half rim if you like",
+      steps:["Salt half the rim if you want it.","Shake everything with ice for 10–15 seconds.","Strain over fresh ice and garnish."],
+      batch:{servings:5, water:0.2, serve:"Swirl the chilled bottle, then pour {pour} over fresh ice.", note:"Citrus fades within a day. Mix the batch the day of the party."} },
+
+    { id:"sidecar", name:"Sidecar", fam:"margaritas-sidecars", kind:"classic", variationOf:"Margarita", seasons:["year"],
+      spirit:"Cognac", method:"Shaken", glass:"Chilled coupe, served up, optional sugar rim",
+      art:{color:"#d69a45", g:["salt"]},
+      changed:"Cognac replaces the tequila, lemon replaces the lime, and it's served up with an optional sugar rim.",
+      blurb:"Cognac, orange liqueur and lemon, shaken and served up. A Prohibition-era classic and a close cousin of the Margarita.",
+      ing:[{n:"Cognac",oz:2},{n:"Orange liqueur, such as Cointreau",oz:0.75},{n:"Fresh lemon juice",oz:0.75}],
+      garnish:"Orange peel, with a sugared rim if you like",
+      steps:["Sugar half the rim of a chilled coupe if you want it.","Shake everything with ice for 10–15 seconds.","Strain into the coupe.","Express an orange peel over the top."],
+      batch:{servings:5, water:0.3, serve:"Chill the bottle in the freezer for at least 2 hours, then shake it and pour {pour} into a chilled coupe.", note:"Citrus fades within a day. Mix the batch the day of the party."} },
+
+    { id:"whiskey-sour", name:"Whiskey Sour", fam:"sours", kind:"classic", seasons:["year"],
+      spirit:"Bourbon", method:"Shaken", glass:"Rocks glass, fresh ice",
+      art:{color:"#d9a95a", top:"#f2e8d4", g:["bitters"]},
+      blurb:"Bourbon, lemon and sugar, with an optional egg white for a silky foam.",
+      ing:[{n:"Bourbon",oz:2},{n:"Fresh lemon juice",oz:0.75},{n:"Simple syrup (1:1)",oz:0.75,prep:"syrups"},{n:"Egg white (optional)",txt:"1",per:true}],
+      garnish:"A few drops of Angostura on the foam, or a lemon peel",
+      steps:["If using egg white, shake everything without ice for 10 seconds first.","Add ice and shake hard for 10–15 seconds.","Strain over fresh ice.","Garnish."],
+      batch:{servings:6, water:0.2, serve:"Pour {pour} over fresh ice. Want the foam? Shake each pour hard with an egg white, then strain over ice.", note:"Citrus fades within a day. Mix the batch the day of the party."} },
+
+    { id:"black-russian", name:"Black Russian", fam:"duos-trios", kind:"classic", seasons:["year"],
+      spirit:"Vodka", method:"Built over ice", glass:"Rocks glass, ice",
+      art:{color:"#2e170d", g:[]},
+      blurb:"Vodka and coffee liqueur over ice. The original duo: a spirit softened by a liqueur, and the base of the White Russian.",
+      ing:[{n:"Vodka",oz:2},{n:"Coffee liqueur",oz:1}],
+      garnish:null,
+      steps:["Fill a rocks glass with ice.","Add the vodka and coffee liqueur.","Stir briefly."],
+      batch:{servings:8, water:0, serve:"Pour {pour} over ice and stir briefly.", note:"Nothing in this one spoils. The bottle keeps for weeks."} },
+
+    { id:"white-russian", name:"White Russian", fam:"duos-trios", kind:"classic", variationOf:"Black Russian", seasons:["year"],
+      spirit:"Vodka", method:"Built over ice", glass:"Rocks glass, ice",
+      art:{color:"#6e4329", top:"#efe3cf", g:[]},
+      changed:"A float of heavy cream turns the duo into a trio.",
+      blurb:"Vodka and coffee liqueur under a float of cream. Three ingredients, no shaker required.",
+      ing:[{n:"Vodka",oz:2},{n:"Coffee liqueur",oz:1},{n:"Heavy cream",oz:1,per:true}],
+      garnish:null,
+      steps:["Fill a rocks glass with ice.","Add the vodka and coffee liqueur and stir briefly.","Float the cream on top and stir it in as you drink."],
+      batch:{servings:8, water:0, serve:"Pour {pour} of the base over ice and float the cream on top.", note:"Dairy stays out of the bottle. The base keeps for weeks."} },
+
+    { id:"whiskey-smash", name:"Whiskey Smash", fam:"smashes-juleps", kind:"classic", seasons:["year"],
+      spirit:"Bourbon", method:"Muddled and shaken", glass:"Rocks glass, crushed ice",
+      art:{color:"#cf9442", g:["mint"]},
+      blurb:"A julep cousin: bourbon, lemon, sugar and plenty of mint, shaken and served over crushed ice.",
+      ing:[{n:"Bourbon",oz:2},{n:"Fresh lemon juice",oz:0.75},{n:"Simple syrup (1:1)",oz:0.75,prep:"syrups"},{n:"Mint leaves",txt:"8",per:true}],
+      garnish:"Mint sprig",
+      steps:["Gently press the mint in a shaker.","Add the rest with ice and shake for 10–15 seconds.","Double-strain over crushed ice.","Garnish with a mint sprig."],
+      batch:{servings:8, water:0, serve:"For each drink, press the mint in a shaker, add {pour} of the batch and ice, shake and double-strain over crushed ice.", note:"Citrus fades within a day. Mix the batch the day of the party."} },
+
+    { id:"martini", name:"Martini", fam:"martinis-manhattans", kind:"classic", seasons:["year"],
+      spirit:"Gin", method:"Stirred", glass:"Chilled coupe or Nick & Nora, served up",
+      art:{color:"#d8d1a8", g:[]},
+      blurb:"Gin and dry vermouth, stirred ice-cold. The root of every stirred spirit-and-vermouth drink.",
+      ing:[{n:"Gin",oz:2.5},{n:"Dry vermouth",oz:0.5},{n:"Orange bitters (optional)",dash:1}],
+      garnish:"Lemon twist or olives",
+      steps:["Chill the glass.","Add everything to a mixing glass with ice.","Stir for about 30 seconds, until very cold.","Strain into the chilled glass and garnish."],
+      batch:{servings:6, water:0.25, serve:"Chill the bottle in the freezer for at least 2 hours, then pour {pour} straight into a chilled glass and garnish.", note:"Vermouth is wine. Keep the batch cold and drink it within a few weeks."},
+      notes:["Like it drier? Try 3 oz gin and ¼ oz vermouth.","For a 50/50 Martini, use 1½ oz each of gin and dry vermouth.","Vodka works in place of the gin."] },
+
+    { id:"manhattan", name:"Manhattan", fam:"martinis-manhattans", kind:"classic", variationOf:"Martini", seasons:["year"],
+      spirit:"Rye or bourbon", method:"Stirred", glass:"Chilled coupe or Nick & Nora, served up",
+      art:{color:"#8a2f1c", g:[]},
+      changed:"Whiskey replaces the gin, sweet vermouth replaces the dry, and Angostura bitters come in.",
+      blurb:"Whiskey, sweet vermouth and Angostura, stirred and served up. The Martini's darker, richer cousin.",
+      ing:[{n:"Rye or bourbon",oz:2},{n:"Sweet vermouth",oz:1},{n:"Angostura bitters",dash:2}],
+      garnish:"Cocktail cherry",
+      steps:["Chill the glass.","Add everything to a mixing glass with ice.","Stir for about 30 seconds, until very cold.","Strain into the chilled glass and add a cherry."],
+      batch:{servings:6, water:0.25, serve:"Chill the bottle in the freezer for at least 2 hours, then pour {pour} into a chilled glass and add a cherry.", note:"Vermouth is wine. Keep the batch cold and drink it within a few weeks."},
+      notes:["Rye makes it spicier and drier. Bourbon makes it rounder and sweeter."] },
+
+    { id:"whiskey-highball", name:"Whiskey Highball", fam:"highballs", kind:"classic", seasons:["year"],
+      spirit:"Whisky", method:"Built over ice", glass:"Tall glass, ice",
+      art:{color:"#d9a24e", g:["peel"]},
+      blurb:"Whisky, cold soda water and lots of ice. Simple and refreshing, and the root of every tall, bubbly drink.",
+      ing:[{n:"Whisky (Japanese, Scotch or bourbon)",oz:2},{n:"Cold soda water",oz:4,per:true}],
+      garnish:"Lemon peel, optional",
+      steps:["Fill a tall glass with ice and stir to chill it. Pour off any water.","Add the whisky and stir briefly.","Top with cold soda water, pouring down the side to keep the bubbles.","Stir once, gently. Add a lemon peel if you like."],
+      batch:{servings:8, water:0, serve:"Pour {pour} of chilled whisky over ice in a tall glass, top with 4 oz cold soda water and stir once.", note:"The bottle is the batch. Keep the whisky and soda cold and build each drink to order."},
+      notes:["Start at 1 part whisky to 2 parts soda. Go to 1:3 for a lighter drink."] },
+
+    { id:"paloma", name:"Paloma", fam:"highballs", kind:"classic", variationOf:"Whiskey Highball", seasons:["year"],
+      spirit:"Blanco tequila", method:"Built over ice", glass:"Tall glass, ice",
+      art:{color:"#e9a58f", g:["wheel-lime"]},
+      changed:"Blanco tequila replaces the whisky, grapefruit soda replaces the soda water, and lime and salt go in.",
+      blurb:"Tequila, fresh lime and a pinch of salt, topped with grapefruit soda. Bright, salty and built for a crowd.",
+      ing:[{n:"Blanco tequila",oz:2},{n:"Fresh lime juice",oz:0.5},{n:"Fine sea salt",txt:"Pinch",btxt:"½ tsp"},{n:"Grapefruit soda",oz:4,per:true}],
+      garnish:"Lime wedge, with a salted rim if you like",
+      steps:["Salt the rim if you want it, then fill a tall glass with ice.","Add the tequila, lime juice and salt and stir.","Top with grapefruit soda and stir once, gently.","Garnish with a lime wedge."],
+      batch:{servings:8, water:0, serve:"Stir the batch, pour {pour} over ice in a tall glass and top with 4 oz grapefruit soda.", note:"Lime fades within a day. Mix the base the day of the party and add the soda to each glass."} }
+  ];
+
+  /* ---------- Weekly data: written by the Weekly Batched Cocktail scheduled task ---------- */
+  var WEEKLY_DATA = {weeks:[]};
+  try {
+    var wdEl = document.getElementById("weekly-data");
+    var wd = wdEl ? JSON.parse(wdEl.textContent) : null;
+    if (wd && Array.isArray(wd.weeks)) WEEKLY_DATA = wd;
+  } catch(e){}
+  WEEKLY_DATA.weeks = WEEKLY_DATA.weeks.filter(function(w){ return w && w.date && w.name; });
+  WEEKLY_DATA.weeks.sort(function(x, y){ return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; });
+  WEEKLY_DATA.weeks.forEach(function(w){
+    var r = w.recipe;
+    if (!r || !r.id || !r.ing || !r.batch) return;
+    w.id = r.id;
+    r.kind = r.kind || "original";
+    r.seasons = Array.isArray(r.seasons) && r.seasons.length ? r.seasons : ["year"];
+    r.art = r.art || {color:"#b8611c", g:[]};
+    r.steps = r.steps || [];
+    if (!RECIPES.some(function(x){ return x.id === r.id; })) RECIPES.push(r);
+  });
+
+  var SEASON = {fall:"Fall", winter:"Winter", spring:"Spring", summer:"Summer", year:"Year-round"};
+  var PREP = {syrups:"House syrups", infusion:"Apple cinnamon bourbon", "fat-wash":"Brown-butter bourbon"};
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var byId = {}, FAM = {};
+  RECIPES.forEach(function(r){ byId[r.id] = r; });
+  FAMILIES.forEach(function(f){ FAM[f.id] = f; });
+  function isRoot(r){ return r.kind === "classic" && !r.variationOf; }
+  function famDrinks(fid){
+    var all = RECIPES.filter(function(r){ return r.fam === fid; });
+    return all.filter(isRoot).concat(
+      all.filter(function(r){ return r.kind === "classic" && r.variationOf; }),
+      all.filter(function(r){ return r.kind !== "classic"; }));
+  }
+  var ACTIVE = FAMILIES.filter(function(f){ return famDrinks(f.id).length > 0; });
+  function monthName(ym){ var p = ym.split("-"); return MONTHS[Number(p[1]) - 1] + " " + p[0]; }
+
+  /* ---------- Units ---------- */
+  var OZ = 29.5735, TSP = 4.92892, DASH = 0.9;
+  var GLYPH = ["","⅛","¼","⅜","½","⅝","¾","⅞"];
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function frac(v, d){
+    var n = Math.round(v * d); if (n < 1) n = 1;
+    var w = Math.floor(n / d), r = n % d;
+    return (w ? String(w) : "") + GLYPH[r * (8 / d)];
+  }
+  function fmtOz(oz){ return frac(oz, oz < 2 ? 8 : 4) + " oz"; }
+  function fmtTsp(t){ return frac(t, 4) + " tsp"; }
+  function fmtMl(ml){
+    var r = ml >= 50 ? Math.round(ml / 5) * 5 : ml >= 10 ? Math.round(ml) : Math.round(ml * 2) / 2;
+    return r + " mL";
+  }
+  function fmtLiquid(ml, unit){ if (unit === "ml") return fmtMl(ml); return ml < 29 ? fmtTsp(ml / TSP) : fmtOz(ml / OZ); }
+  function fmtSolid(t){ return t >= 3 ? frac(t / 3, 4) + " Tbsp" : fmtTsp(t); }
+  function mlOf(i){
+    if (i.oz != null) return i.oz * OZ;
+    if (i.tsp != null && !i.solid) return i.tsp * TSP;
+    if (i.dash != null) return i.dash * DASH;
+    return null;
+  }
+  function singleAmt(i, unit){
+    if (i.oz != null) return unit === "ml" ? fmtMl(i.oz * OZ) : fmtOz(i.oz);
+    if (i.tsp != null) return (unit === "ml" && !i.solid) ? fmtMl(i.tsp * TSP) : fmtTsp(i.tsp);
+    if (i.tbsp != null) return frac(i.tbsp, 4) + " Tbsp";
+    if (i.dash != null) return i.dash + (i.dash === 1 ? " dash" : " dashes");
+    return i.txt;
+  }
+  function fitText(total){
+    if (total <= 760) return "Fits a 750 mL bottle";
+    if (total <= 1010) return "Fits a 1 L bottle";
+    return "Fills " + Math.ceil(total / 750) + " × 750 mL bottles";
+  }
+
+  /* ---------- Batch math ---------- */
+  function isBottle(r){
+    var b = r.batch;
+    return (b.water || 0) > 0 || (b.rows || []).some(function(x){ return x.water; });
+  }
+  function batchOf(r, N){
+    var b = r.batch, rows = [];
+    if (b.rows){
+      var k = N / b.base;
+      rows = b.rows.map(function(x){
+        var o = {n:x.n, water:!!x.water};
+        if (x.ml != null) o.ml = x.ml * k;
+        else if (x.oz != null) o.ml = x.oz * OZ * k;
+        else if (x.tsp != null){ if (x.solid) o.tsp = x.tsp * k; else o.ml = x.tsp * TSP * k; }
+        else o.txt = x.txt;
+        return o;
+      });
+    } else {
+      var sum = 0;
+      r.ing.forEach(function(i){
+        if (i.per) return;
+        var m = mlOf(i);
+        if (m != null){ rows.push({n:i.n, ml:m * N}); sum += m * N; }
+        else if (i.tsp != null) rows.push({n:i.n, tsp:i.tsp * N});
+        else if (i.tbsp != null) rows.push({n:i.n, tsp:i.tbsp * 3 * N});
+        else rows.push({n:i.n, txt:i.btxt || i.txt});
+      });
+      if (b.water) rows.push({n:"Filtered water", ml:sum * b.water, water:true});
+    }
+    var total = rows.reduce(function(s, x){ return s + (x.ml || 0); }, 0);
+    return {rows:rows, per:r.ing.filter(function(i){ return i.per; }), total:total, N:N};
+  }
+  function batchAmt(x, unit){
+    if (x.ml != null) return fmtLiquid(x.ml, unit);
+    if (x.tsp != null) return fmtSolid(x.tsp);
+    return x.txt;
+  }
+  function pourText(b, unit){ var each = b.total / b.N; return unit === "ml" ? fmtMl(each) : fmtOz(each / OZ); }
+  function totalText(total, unit){ return unit === "ml" ? fmtMl(total) : fmtOz(total / OZ) + " (" + fmtMl(total) + ")"; }
+
+  /* ---------- Glass illustrations ---------- */
+  var artSeq = 0;
+  function wheel(cx, cy, r, rind, flesh){
+    var s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + rind + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (r - 2.2) + '" fill="' + flesh + '"/>';
+    for (var k = 0; k < 8; k++){
+      var a = k * Math.PI / 4;
+      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + (r - 2.2) * Math.cos(a)).toFixed(1) + '" y2="' + (cy + (r - 2.2) * Math.sin(a)).toFixed(1) + '" stroke="' + rind + '" stroke-width=".9" opacity=".7"/>';
+    }
+    return s;
+  }
+  var GARNISH = {
+    peel:{front:true, svg:'<path d="M80 27c10-5 20 1 20 10 0 6-3 10-7 13" fill="none" stroke="#e8822e" stroke-width="5" stroke-linecap="round"/><path d="M82 27c8-3 15 2 15 9" fill="none" stroke="#f7c37c" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>'},
+    cinnamon:{svg:'<g transform="rotate(16 74 40)"><rect x="71" y="8" width="7" height="54" rx="2.5" fill="#7b3e1b"/><path d="M73.5 10v50" stroke="#a65a2c" stroke-width="1.2"/></g>'},
+    mint:{svg:'<g fill="#5d8f4a"><ellipse cx="38" cy="30" rx="6" ry="12" transform="rotate(-35 38 30)"/><ellipse cx="49" cy="23" rx="5.5" ry="11" transform="rotate(10 49 23)"/><ellipse cx="30" cy="42" rx="5" ry="9" transform="rotate(-70 30 42)"/></g><path d="M38 46 L47 30 M38 46 L35 28" stroke="#3f6b33" stroke-width="1.2" fill="none"/>'},
+    cranberries:{svg:'<g fill="#b3162d"><circle cx="33" cy="56" r="4.5"/><circle cx="40" cy="55" r="4.5"/><circle cx="36.5" cy="50" r="4.2"/></g><g fill="#fff" opacity=".45"><circle cx="32" cy="54.5" r="1"/><circle cx="39" cy="53.5" r="1"/></g>'},
+    "wheel-orange":{front:true, svg:wheel(93, 33, 13, "#ef9837", "#fbcf8c")},
+    "wheel-lime":{front:true, svg:wheel(93, 33, 12, "#86b343", "#d4e99c")},
+    pear:{front:true, svg:'<path d="M93 18c4 0 6 4 6 8 5 3 7 8 7 12 0 7-6 11-13 11s-13-4-13-11c0-4 2-9 7-12 0-4 2-8 6-8z" fill="#e7da9a" stroke="#c9b86a" stroke-width="1"/><circle cx="93" cy="38" r="2" fill="#7a5a2a"/>'},
+    rim:{front:true, svg:'<path d="M27 35 H62" stroke="#f3e2c0" stroke-width="3.6" stroke-linecap="round"/><g fill="#a9652d"><circle cx="32" cy="34.6" r=".9"/><circle cx="40" cy="35.4" r=".9"/><circle cx="48" cy="34.6" r=".9"/><circle cx="56" cy="35.4" r=".9"/></g>'},
+    salt:{front:true, svg:'<path d="M27 35 H62" stroke="#f4f1ea" stroke-width="3.6" stroke-linecap="round"/>'},
+    whip:{svg:'<path d="M32 58 C33 45 43 40 50 42 C53 33 65 33 69 40 C77 38 87 45 88 58 Z" fill="#f5ecdc"/><path d="M44 51 C50 46 58 46 65 51" stroke="#d9c9ad" stroke-width="1.2" fill="none"/>'},
+    bitters:{svg:'<g fill="#7d1d1a"><circle cx="34" cy="62" r="1.7"/><circle cx="81" cy="61.5" r="1.7"/><circle cx="86" cy="63" r="1.4"/></g>'}
+  };
+  function glassSVG(r){
+    var a = r.art || {color:"#b8611c", g:[]};
+    var uid = "lq" + (++artSeq);
+    var liquid = "M27.6 58 H92.4 L89.4 108 Q89 112 84.5 112 H35.5 Q31 112 30.6 108 Z";
+    var back = "", front = "";
+    (a.g || []).forEach(function(k){ var g = GARNISH[k]; if (!g) return; if (g.front) front += g.svg; else back += g.svg; });
+    return '<svg viewBox="0 0 120 130" aria-hidden="true" focusable="false">' +
+      '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>' +
+      '<ellipse cx="60" cy="122" rx="34" ry="4" fill="#000" opacity=".55"/>' +
+      '<path d="' + liquid + '" fill="' + a.color + '"/>' +
+      '<path d="' + liquid + '" fill="url(#' + uid + ')"/>' +
+      (a.top ? '<path d="M27.6 58 H92.4 L91.8 68 H28.2 Z" fill="' + a.top + '"/>' : '') +
+      '<rect x="43" y="43" width="32" height="32" rx="5" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>' +
+      '<path d="M47 48 H55" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/>' +
+      back +
+      '<path d="M25 34 H95 L90.5 112 Q90 118 84 118 H36 Q30 118 29.5 112 Z" fill="#fff" fill-opacity=".04" stroke="#ecdfc6" stroke-opacity=".55" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<rect x="30.5" y="111.5" width="59" height="6" rx="2" fill="#ecdfc6" fill-opacity=".10"/>' +
+      '<path d="M31 41 L34.5 100" stroke="#fff" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>' +
+      front +
+    '</svg>';
+  }
+
+  /* ---------- State ---------- */
+  var store = {
+    get:function(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } },
+    set:function(k, v){ try { window.localStorage.setItem(k, v); } catch(e){} }
+  };
+  var state = {
+    mode: store.get("cb-mode") === "batch" ? "batch" : "single",
+    unit: store.get("cb-unit") === "ml" ? "ml" : "oz",
+    season:"all", servings:{}
+  };
+  function servingsFor(r){ return state.servings[r.id] || r.batch.base || r.batch.servings; }
+
+  /* ---------- Shared pieces ---------- */
+  function riffLabel(r){
+    if (r.kind === "classic") return r.variationOf ? "Classic variation" : "The classic";
+    return "Riff on the " + r.riff;
+  }
+  function riffHTML(r, linkFam){
+    var cls = 'riff' + (r.kind === "classic" ? " classic" : "");
+    if (linkFam && FAM[r.fam]) return '<a class="' + cls + '" href="#' + r.fam + '">' + esc(riffLabel(r)) + '</a>';
+    return '<p class="' + cls + '">' + esc(riffLabel(r)) + '</p>';
+  }
+  function chipsHTML(r){
+    return '<ul class="chips">' + r.seasons.map(function(s){ return '<li class="chip chip-' + s + '">' + SEASON[s] + '</li>'; }).join("") + '</ul>';
+  }
+  function listHTML(items, extraClass){
+    return '<ul class="spec-list' + (extraClass ? " " + extraClass : "") + '">' + items.map(function(x){
+      return '<li' + (x.water ? ' class="water"' : '') + '><span class="amt">' + esc(x.a) + '</span><span class="ing">' + esc(x.n) + '</span></li>';
+    }).join("") + '</ul>';
+  }
+  function singleList(r){ return listHTML(r.ing.map(function(i){ return {a:singleAmt(i, state.unit), n:i.n}; })); }
+  function specHTML(r){
+    var u = state.unit;
+    if (state.mode === "single") return singleList(r);
+    var b = batchOf(r, servingsFor(r));
+    var bottle = isBottle(r);
+    var h = '<p class="batch-sum">Makes <strong>' + b.N + '</strong> · about ' + esc(pourText(b, u)) + (bottle ? ' a pour' : ' of base per drink') +
+            '<br>' + esc(totalText(b.total, u)) + ' · ' + esc(fitText(b.total)) + '</p>';
+    h += listHTML(b.rows.map(function(x){ return {a:batchAmt(x, u), n:x.n, water:x.water}; }));
+    if (b.per.length){
+      h += '<p class="per-label">Add to each drink</p>' + listHTML(b.per.map(function(i){ return {a:singleAmt(i, u), n:i.n}; }), "per");
+    }
+    return h;
+  }
+  function segHTML(kind, opts, val, label){
+    return '<div class="seg" role="group" aria-label="' + label + '">' + opts.map(function(o){
+      return '<button type="button" data-' + kind + '="' + o[0] + '" aria-pressed="' + (o[0] === val) + '">' + o[1] + '</button>';
+    }).join("") + '</div>';
+  }
+  var POUR_ICON = {
+    single:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h20l-2 18.2a2.4 2.4 0 0 1-2.4 2.1H10.4A2.4 2.4 0 0 1 8 26.2z"/><rect x="12" y="13.5" width="8" height="8" rx="1.4"/><path d="M7 17h18" opacity=".45"/></svg>',
+    batch:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 3h6v4l2.6 3.4A6 6 0 0 1 23 14.1V27a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V14.1a6 6 0 0 1 1.4-3.7L13 7z"/><path d="M12.5 3.8 11 2.4M19.5 3.8 21 2.4" opacity=".6"/><rect x="11.5" y="17" width="9" height="7" rx="1"/></svg>'
+  };
+  function pourSwitchHTML(){
+    return '<div class="pour-switch" role="group" aria-label="Pour size">' +
+      [["single","Single pour","One glass, made to order"],["batch","Batched","A bottle for the party"]].map(function(o){
+        return '<button type="button" class="pour-opt" data-mode="' + o[0] + '" aria-pressed="' + (state.mode === o[0]) + '">' + POUR_ICON[o[0]] +
+               '<span><strong>' + o[1] + '</strong><small>' + o[2] + '</small></span></button>';
+      }).join("") + '</div>';
+  }
+  function cardHTML(r, cls){
+    var showChanged = r.changed && !isRoot(r);
+    return '<article class="card ' + (cls || "") + '">' +
+      '<header>' + riffHTML(r) +
+      '<h3 class="card-name"><button type="button" class="card-title" data-open="' + r.id + '">' + esc(r.name) + '</button></h3>' +
+      '<p class="meta">' + esc(r.method) + ' · ' + esc(r.glass) + '</p>' + chipsHTML(r) + '</header>' +
+      (showChanged ? '<p class="changed"><span>What changed</span>' + esc(r.changed) + '</p>' : '<p class="blurb">' + esc(r.blurb) + '</p>') +
+      '<div class="spec">' + specHTML(r) + '</div>' +
+      '<footer class="card-foot"><button type="button" class="link-btn" data-open="' + r.id + '">Full recipe &amp; method</button></footer>' +
+    '</article>';
+  }
+
+  /* ---------- Family navigation ---------- */
+  var famnavLinks = document.getElementById("famnav-links");
+  var navFams = document.getElementById("nav-fams");
+  famnavLinks.innerHTML = ACTIVE.map(function(f){
+    return '<a href="#' + f.id + '" data-fam="' + f.id + '">' + esc(f.name) + '<span class="n">' + famDrinks(f.id).length + '</span></a>';
+  }).join("");
+  navFams.innerHTML = '<p class="nav-group">Families</p>' + ACTIVE.map(function(f){
+    return '<a href="#' + f.id + '" data-fam="' + f.id + '">' + esc(f.name) + '</a>';
+  }).join("");
+
+  /* ---------- Home ---------- */
+  var dotmEl = document.getElementById("dotm");
+  var track = document.getElementById("picks-track");
+  var carPrev = document.getElementById("car-prev"), carNext = document.getElementById("car-next");
+  function renderDotmHome(){
+    var cur = DOTM[0], r = byId[cur.id];
+    var art = cur.photo
+      ? '<div class="arch"><img src="' + esc(cur.photo) + '" width="512" height="512" alt="' + esc(cur.alt || r.name) + '"></div>'
+      : '<div class="arch arch-art" style="--c:' + r.art.color + '">' + glassSVG(r) + '</div>';
+    dotmEl.innerHTML =
+      '<div class="feature-copy">' +
+        '<p class="dotm-tag"><span class="eyebrow">Drink of the Month</span><span class="month-pill">' + esc(monthName(cur.month)) + '</span></p>' +
+        '<h1 class="feature-name">' + esc(r.name) + '</h1>' + riffHTML(r, true) +
+        '<p class="feature-note">' + esc(cur.note) + '</p>' +
+        '<div class="feature-spec"><p class="dlg-h">The spec</p>' + singleList(r) + '</div>' +
+        '<div class="feature-actions">' +
+          '<button type="button" class="btn btn-primary" data-open="' + r.id + '" data-want="single">Get the recipe</button>' +
+          '<button type="button" class="btn btn-ghost" data-open="' + r.id + '" data-want="batch">Batch it for a party</button>' +
+        '</div>' +
+        '<p class="feature-foot">A new pick every month. Every recipe here comes two ways: one glass, or a bottle for the party.</p>' +
+      '</div>' +
+      '<figure class="feature-figure"><div class="frame">' + art + '</div>' + '<figcaption class="welcome"><span class="eyebrow">Welcome to the bar</span><span class="welcome-title">Pull up a stool.</span><span class="welcome-text">Riffs on the classics and new recipes, each written for one glass or a whole party. Taste as you go and make it yours.</span></figcaption></figure>';
+  }
+  /* The home page's main image is fixed: Scott's brand photo. It never changes with the weekly drink. */
+  var HERO_IMG = '<div class="arch"><img src="hero.jpg" width="512" height="512" alt="An amber old fashioned in a cut-crystal glass beside a swing-top bottle labeled Craft &amp; Batched, with an orange peel being flamed above the glass"></div>';
+  function renderHome(){
+    var w = WEEKLY[0], r = w && w.id ? byId[w.id] : null;
+    if (!r){ renderDotmHome(); return; }
+    dotmEl.innerHTML =
+      '<div class="feature-copy">' +
+        '<p class="dotm-tag"><span class="eyebrow">This Week&rsquo;s Pour</span><span class="month-pill">Week ' + isoWeek(w.date) + ' · ' + esc(shortDate(w.date)) + '</span></p>' +
+        '<h1 class="feature-name">' + esc(r.name) + '</h1>' + riffHTML(r, true) +
+        '<p class="feature-note">' + esc(r.blurb) + '</p>' +
+        '<div class="feature-spec"><p class="dlg-h">The spec</p>' + singleList(r) + '</div>' +
+        '<div class="feature-actions">' +
+          '<button type="button" class="btn btn-primary" data-open="' + r.id + '" data-want="single">Get the recipe</button>' +
+          '<button type="button" class="btn btn-ghost" data-open="' + r.id + '" data-want="batch">Batch it for a party</button>' +
+        '</div>' +
+        '<p class="feature-foot">A new pour every Sunday, built from my own back bar. Every recipe here comes two ways: one glass, or a bottle for the party.</p>' +
+      '</div>' +
+      '<figure class="feature-figure"><div class="frame">' + HERO_IMG + '</div>' + '<figcaption class="welcome"><span class="eyebrow">Welcome to the bar</span><span class="welcome-title">Pull up a stool.</span><span class="welcome-text">Riffs on the classics and new recipes, each written for one glass or a whole party. Taste as you go and make it yours.</span></figcaption></figure>';
+  }
+  function renderPicks(){
+    var past = WEEKLY.slice(1).filter(function(x){ return x.id && byId[x.id]; });
+    if (!past.length && !WEEKLY.length){ renderDotmPicks(); return; }
+    track.innerHTML = past.map(function(x){
+      var r = byId[x.id];
+      return '<article class="pick">' +
+        '<div class="pick-art" style="--c:' + r.art.color + '">' + glassSVG(r) + '</div>' +
+        '<div class="pick-body"><p class="month">Week ' + isoWeek(x.date) + ' · ' + esc(shortDate(x.date)) + '</p>' +
+        '<h3 class="pick-name">' + esc(r.name) + '</h3>' + riffHTML(r) +
+        '<p class="pick-note">' + esc(x.format) + ' · ' + esc(x.profile) + '</p>' +
+        '<div class="card-foot"><button type="button" class="link-btn" data-open="' + r.id + '">View recipe</button></div></div>' +
+      '</article>';
+    }).join("") +
+    '<a class="pick pick-more" href="#weeks-pour"><span class="eyebrow">Every Sunday</span><span class="pick-more-title">The Week&rsquo;s Pour</span>' +
+      '<span class="pick-note">' + WEEKLY.length + ' pours so far</span><span class="link-btn">See them all</span></a>';
+    updateCar();
+  }
+  function renderDotmPicks(){
+    track.innerHTML = DOTM.slice(1).map(function(p){
+      var r = byId[p.id];
+      return '<article class="pick">' +
+        '<div class="pick-art" style="--c:' + r.art.color + '">' + glassSVG(r) + '</div>' +
+        '<div class="pick-body"><p class="month">' + esc(monthName(p.month)) + '</p>' +
+        '<h3 class="pick-name">' + esc(r.name) + '</h3>' + riffHTML(r) +
+        '<p class="pick-note">' + esc(p.note) + '</p>' +
+        '<div class="card-foot"><button type="button" class="link-btn" data-open="' + r.id + '">View recipe</button></div></div>' +
+      '</article>';
+    }).join("") +
+    '<a class="pick pick-more" href="#recipes"><span class="eyebrow">Keep exploring</span><span class="pick-more-title">The family tree</span>' +
+      '<span class="pick-note">' + RECIPES.length + ' recipes in ' + ACTIVE.length + ' families</span><span class="link-btn">See every family</span></a>';
+    updateCar();
+  }
+  function updateCar(){
+    var max = track.scrollWidth - track.clientWidth;
+    carPrev.disabled = track.scrollLeft <= 2;
+    carNext.disabled = track.scrollLeft >= max - 2;
+  }
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function stepCar(dir){
+    var card = track.querySelector(".pick");
+    var stepPx = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.8;
+    var n = Math.max(1, Math.floor(track.clientWidth / stepPx));
+    track.scrollBy({left: dir * stepPx * n, behavior: reduceMotion ? "auto" : "smooth"});
+  }
+  carPrev.addEventListener("click", function(){ stepCar(-1); });
+  carNext.addEventListener("click", function(){ stepCar(1); });
+  track.addEventListener("scroll", updateCar, {passive:true});
+  window.addEventListener("resize", updateCar);
+
+  /* ---------- Recipes index: the family tree ---------- */
+  var treeIndex = document.getElementById("tree-index");
+  var count = document.getElementById("result-count");
+  function inSeason(r){
+    var s = state.season;
+    return s === "all" || r.seasons.indexOf(s) > -1 || r.seasons.indexOf("year") > -1;
+  }
+  function renderIndex(){
+    var shown = 0;
+    treeIndex.innerHTML = ACTIVE.map(function(f){
+      var list = famDrinks(f.id).filter(inSeason);
+      shown += list.length;
+      var items = list.map(function(r){
+        var root = isRoot(r);
+        return '<li class="drink ' + (root ? "is-classic" : "is-riff") + '">' +
+          '<span class="drink-top"><button type="button" class="drink-name" data-open="' + r.id + '">' + esc(r.name) + '</button>' +
+          (root ? '<span class="drink-tag">The classic</span>' : r.kind === "classic" ? '<span class="drink-tag">Classic</span>' : '') + '</span>' +
+          '<span class="drink-meta">' + esc(r.spirit) + ' · ' + esc(r.seasons.map(function(x){ return SEASON[x]; }).join(", ")) + '</span></li>';
+      }).join("");
+      return '<article class="fam-row"><div class="fam-row-head">' +
+        '<h3><a href="#' + f.id + '">' + esc(f.name) + '</a></h3>' +
+        '<p class="fam-short">' + esc(f.short) + '</p>' +
+        '<a class="link-btn" href="#' + f.id + '">Open the family</a></div>' +
+        '<ul class="drinks">' + items + '</ul></article>';
+    }).join("");
+    count.textContent = state.season === "all"
+      ? RECIPES.length + " recipes in " + ACTIVE.length + " families"
+      : shown + " recipes for " + SEASON[state.season].toLowerCase() + ". Year-round classics always show.";
+  }
+
+  /* ---------- Family page ---------- */
+  var famView = document.getElementById("family-view");
+  var currentFam = null;
+  function renderFamily(fid){
+    var f = FAM[fid], list = famDrinks(fid);
+    var classic = list.filter(isRoot)[0];
+    var riffs = list.filter(function(r){ return r !== classic; });
+    var hasVariations = riffs.some(function(r){ return r.kind === "classic"; });
+    var branchLabel = hasVariations ? "Variations & riffs" : "The riffs";
+    var i = ACTIVE.indexOf(f), prev = ACTIVE[i - 1], next = ACTIVE[i + 1];
+    var h = '<div class="wrap">';
+    h += '<div class="fam-head"><div class="fam-intro"><p class="eyebrow">Family · ' + list.length + (list.length === 1 ? " drink" : " drinks") + '</p>' +
+         '<h2 id="fam-title">' + esc(f.name) + '</h2><p class="section-lede">' + esc(f.lede) + '</p></div>';
+    if (f.formula){
+      h += '<div class="template"><p class="dlg-h">The template</p><ol class="formula">' + f.formula.map(function(p){
+        return '<li><span class="f-amt">' + esc(p.amt) + '</span><span class="f-role">' + esc(p.role) + '</span><span class="f-ex">' + esc(p.ex) + '</span></li>';
+      }).join("") + '</ol><p class="f-method">' + esc(f.method) + '</p><p class="f-riff"><b>How to riff:</b> ' + esc(f.riff) + '</p></div>';
+    }
+    h += '</div>';
+    h += '<div class="fam-controls">' + pourSwitchHTML() + segHTML("unit", [["oz","oz"],["ml","mL"]], state.unit, "Units") + '</div>';
+    h += '<div class="tree">';
+    if (classic) h += '<div class="trunk"><p class="tier">The classic</p>' + cardHTML(classic, "is-classic") + '</div>';
+    h += '<div class="branches-col"><p class="tier">' + (riffs.length ? branchLabel + " · " + riffs.length : branchLabel) + '</p>' +
+         (riffs.length ? '<div class="branches">' + riffs.map(function(r){ return cardHTML(r, "branch"); }).join("") + '</div>'
+                       : '<p class="empty-note">No riffs on this one yet. New ones land here as they’re tested.</p>') + '</div>';
+    h += '</div>';
+    h += '<nav class="fam-pager" aria-label="More families">' +
+         (prev ? '<a class="prev" href="#' + prev.id + '"><small>&larr; Previous family</small><span>' + esc(prev.name) + '</span></a>' : '') +
+         (next ? '<a class="next" href="#' + next.id + '"><small>Next family &rarr;</small><span>' + esc(next.name) + '</span></a>'
+               : '<a class="next" href="#recipes"><small>Back to &rarr;</small><span>The family tree</span></a>') +
+         '</nav></div>';
+    famView.innerHTML = h;
+    currentFam = fid;
+  }
+
+  /* ---------- Recipe dialog ---------- */
+  var dlg = document.getElementById("recipe-dialog");
+  var dlgBody = document.getElementById("dlg-body");
+  var dlgBarName = document.getElementById("dlg-bar-name");
+  var current = null;
+  var BOTTLE_STEPS = ["Combine everything in a pitcher or large jar and stir well.","Funnel into a clean bottle and seal it.","Chill for at least 2 hours before serving."];
+  var BASE_STEPS = ["Combine the batch ingredients in a jar or bottle and stir well.","Seal and chill until it's time to pour."];
+  function stepsHTML(steps){ return '<ol class="steps">' + steps.map(function(s){ return '<li><span>' + esc(s) + '</span></li>'; }).join("") + '</ol>'; }
+  function dialogHTML(r){
+    var u = state.unit, single = state.mode === "single";
+    var N = servingsFor(r);
+    var h = '<div class="dlg-head">' + riffHTML(r) +
+      '<h2 class="dlg-title" id="dlg-title">' + esc(r.name) + '</h2>' +
+      '<p class="meta">' + esc(r.method) + ' · ' + esc(r.glass) + ' · ' + esc(r.spirit) + '</p>' + chipsHTML(r) +
+      '<p class="dlg-blurb">' + esc(r.blurb) + '</p></div>';
+    h += '<div class="dlg-controls">' + segHTML("mode", [["single","Single pour"],["batch","Batched"]], state.mode, "Pour size") +
+         segHTML("unit", [["oz","oz"],["ml","mL"]], u, "Units");
+    if (!single){
+      h += '<div class="stepper" role="group" aria-label="Number of drinks"><button type="button" data-step="-1" data-id="' + r.id + '" aria-label="One fewer drink">&minus;</button><output aria-live="polite">' + N + ' drinks</output><button type="button" data-step="1" data-id="' + r.id + '" aria-label="One more drink">+</button></div>';
+    }
+    h += '</div>';
+    h += '<div class="dlg-grid"><section class="dlg-col"><h3 class="dlg-h">' + (single ? "Spec" : "The bottle") + '</h3><div class="spec">' + specHTML(r) + '</div></section>';
+    h += '<section class="dlg-col">';
+    if (single){
+      h += '<h3 class="dlg-h">Method</h3>' + stepsHTML(r.steps);
+    } else {
+      var b = batchOf(r, N);
+      h += '<h3 class="dlg-h">Make the bottle</h3>' + stepsHTML(r.batch.steps || (isBottle(r) ? BOTTLE_STEPS : BASE_STEPS));
+      h += '<h3 class="dlg-h">To serve</h3><p>' + esc(r.batch.serve.replace("{pour}", "about " + pourText(b, u))) + '</p>';
+      if (r.batch.note) h += '<p class="callout">' + esc(r.batch.note) + '</p>';
+    }
+    if (r.garnish) h += '<p class="garnish"><b>Garnish:</b> ' + esc(r.garnish) + '</p>';
+    if (r.notes && r.notes.length) h += '<h3 class="dlg-h">Tuning</h3><ul class="notes">' + r.notes.map(function(n){ return '<li>' + esc(n) + '</li>'; }).join("") + '</ul>';
+    h += '</section></div>';
+
+    var links = "";
+    if (FAM[r.fam]) links += '<span class="label">Family</span><a class="pill" href="#' + r.fam + '">' + esc(FAM[r.fam].name) + '</a>';
+    var preps = [];
+    r.ing.forEach(function(i){ if (i.prep && preps.indexOf(i.prep) < 0) preps.push(i.prep); });
+    (r.extraPrep || []).forEach(function(p){ if (preps.indexOf(p) < 0) preps.push(p); });
+    if (preps.length){
+      links += '<span class="label">Make ahead</span>' + preps.map(function(p){ return '<a class="pill" href="#' + p + '">' + esc(PREP[p]) + '</a>'; }).join("");
+    }
+    if (links) h += '<div class="dlg-links">' + links + '</div>';
+    return h;
+  }
+  function renderDialog(){
+    if (!current) return;
+    var r = byId[current];
+    dlgBarName.textContent = r.name;
+    dlgBody.innerHTML = dialogHTML(r);
+  }
+  function viewHash(){ return currentView === "home" ? "" : "#" + (currentView === "family" ? currentFam : currentView); }
+  function openRecipe(id){
+    if (!byId[id]) return;
+    current = id;
+    renderDialog();
+    if (!dlg.open){ dlg.showModal(); document.documentElement.classList.add("modal-open"); }
+    dlg.scrollTop = 0;
+    if (location.hash !== "#" + id){ try { history.replaceState(null, "", "#" + id); } catch(e){} }
+  }
+  dlg.addEventListener("close", function(){
+    document.documentElement.classList.remove("modal-open");
+    if (current && location.hash === "#" + current){
+      try { history.replaceState(null, "", viewHash() || location.pathname + location.search); } catch(e){}
+    }
+    current = null;
+  });
+  dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
+  document.getElementById("dlg-close").addEventListener("click", function(){ dlg.close(); });
+
+  function renderAll(focusSel, scope){
+    renderHome();
+    renderWeekend();
+    if (currentView === "family" && currentFam) renderFamily(currentFam);
+    if (current) renderDialog();
+    if (focusSel && scope){ var el = scope.querySelector(focusSel); if (el) el.focus(); }
+  }
+
+  /* ---------- The Week's Pour: data lives in the #weekly-data JSON block (newest first). ---------- */
+  var WEEKLY = WEEKLY_DATA.weeks;
+  function isoWeek(ds){
+    var p = ds.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    var day = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    return Math.ceil(((d - y0) / 86400000 + 1) / 7);
+  }
+  function shortDate(ds, withYear){
+    var p = ds.split("-");
+    return MONTHS[+p[1] - 1].slice(0, 3) + " " + (+p[2]) + (withYear ? ", " + p[0] : "");
+  }
+  var IG_URL = "https://www.instagram.com/craftandbatched/";
+  function wbAction(w, primary){
+    var cls = primary ? "btn btn-primary" : "link-btn";
+    return w.id
+      ? '<button type="button" class="' + cls + '" data-open="' + w.id + '"' + (primary ? ' data-want="single"' : '') + '>' + (primary ? "Get the recipe" : "View recipe") + '</button>'
+      : '<a class="' + cls + '" href="' + IG_URL + '" target="_blank" rel="noopener">' + (primary ? "Full recipes on Instagram" : "Recipe on Instagram") + (primary ? ' <span aria-hidden="true">&#8599;</span>' : '') + '</a>';
+  }
+  function renderWeekend(){
+    if (!WEEKLY.length){ document.getElementById("wb-hero").innerHTML = ""; document.getElementById("wb-grid").innerHTML = ""; return; }
+    var w = WEEKLY[0], r = w.id ? byId[w.id] : null;
+    document.getElementById("wb-hero").innerHTML =
+      '<article class="wb-hero">' +
+        '<div class="wb-wk"><span class="wb-wk-label">Week</span><span class="wb-wk-num">' + isoWeek(w.date) + '</span><span class="wb-wk-date">' + esc(shortDate(w.date, true)) + '</span></div>' +
+        '<div class="wb-copy"><p class="eyebrow">This week&rsquo;s pour</p>' +
+          '<h3 class="wb-name">' + esc(w.name) + '</h3>' +
+          '<p class="wb-riff">Riff on the ' + esc(w.riff) + '</p>' +
+          '<div class="wb-chips"><span class="wb-chip">' + esc(w.format) + '</span><span class="wb-chip">' + esc(w.profile) + '</span><span class="wb-chip">' + esc(w.glass) + '</span>' +
+            (w.featured ? '<span class="wb-chip new">Featuring ' + esc(w.featured.toLowerCase()) + '</span>' : '') + '</div>' +
+          (r ? '<p class="wb-text">' + esc(r.blurb) + '</p><div class="feature-spec"><p class="dlg-h">One glass</p>' + singleList(r) + '</div>'
+             : '<p class="wb-text">Built on ' + esc(w.base) + '. The single glass and the bottle for eight are both written out in this week&rsquo;s post.</p>') +
+          '<div class="wb-actions">' + wbAction(w, true) +
+            (r ? '<button type="button" class="btn btn-ghost" data-open="' + r.id + '" data-want="batch">Batch it for a party</button>' : '') + '</div>' +
+        '</div></article>';
+    document.getElementById("wb-grid").innerHTML = WEEKLY.slice(1).map(function(x){
+      return '<article class="wb-card"><span class="wb-card-date">Week ' + isoWeek(x.date) + ' · ' + esc(shortDate(x.date)) + '</span>' +
+        '<h3>' + esc(x.name) + '</h3><p>Riff on the ' + esc(x.riff) + '. ' + esc(x.base) + '.</p>' +
+        '<div class="wb-chips"><span class="wb-chip">' + esc(x.format) + '</span><span class="wb-chip">' + esc(x.profile) + '</span></div>' +
+        wbAction(x, false) + '</article>';
+    }).join("");
+    renderCalendar();
+  }
+
+  /* ---------- This Year's Pours: calendar log, colored by the site's cocktail families ---------- */
+  var FAMILY_COLORS = {
+    "old-fashioneds":"#d08a3a", "martinis-manhattans":"#c9483c", "sours":"#e8c45a", "margaritas-sidecars":"#9fbf5a",
+    "duos-trios":"#a86fb0", "smashes-juleps":"#5fbf98", "highballs":"#6fa8c9", "originals":"#c9b8a0"
+  };
+  function wFam(w){ var r = w.id && byId[w.id]; return r && FAM[r.fam] ? r.fam : "originals"; }
+  function famColor(id){ return FAMILY_COLORS[id] || "#8c7c6a"; }
+  function famName(id){ return FAM[id] ? FAM[id].name : "Originals"; }
+  function inkOn(hex){
+    var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function(v){ v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    return (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) > .18 ? "#0e0a08" : "#fff8ec";
+  }
+  function renderCalendar(){
+    var legend = document.getElementById("cal-legend"), grid = document.getElementById("cal-grid");
+    var year = WEEKLY.length ? +WEEKLY[0].date.slice(0, 4) : new Date().getFullYear();
+    var list = WEEKLY.filter(function(w){ return +w.date.slice(0, 4) === year; });
+    document.getElementById("cal-eyebrow").textContent = "The log \u00b7 " + year;
+    var counts = {}; list.forEach(function(w){ var f = wFam(w); counts[f] = (counts[f] || 0) + 1; });
+    var keys = FAMILIES.filter(function(f){ return f.id !== "originals"; }).map(function(f){ return f.id; });
+    if (counts.originals) keys.push("originals");
+    legend.innerHTML = keys.map(function(k){
+      var inner = '<span class="cal-sw" style="--c:' + famColor(k) + '"></span>' + esc(famName(k)) + (counts[k] ? ' <span class="n">' + counts[k] + '</span>' : '');
+      return '<li>' + (FAM[k] && ACTIVE.indexOf(FAM[k]) > -1 ? '<a href="#' + k + '">' + inner + '</a>' : inner) + '</li>';
+    }).join("");
+    var byDate = {};
+    list.slice().reverse().forEach(function(w){ (byDate[w.date] = byDate[w.date] || []).push(w); });
+    var now = new Date(), todayKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    var html = "";
+    for (var m = 0; m < 12; m++){
+      var first = new Date(year, m, 1).getDay(), days = new Date(year, m + 1, 0).getDate(), cells = "", items = [];
+      ["S","M","T","W","T","F","S"].forEach(function(d){ cells += '<span class="cal-dow" aria-hidden="true">' + d + '</span>'; });
+      for (var b = 0; b < first; b++) cells += '<span></span>';
+      for (var d = 1; d <= days; d++){
+        var key = year + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"), ws = byDate[key], tcls = key === todayKey ? " today" : "";
+        if (ws){
+          var w = ws[0], col = famColor(wFam(w)), col2 = ws.length > 1 ? famColor(wFam(ws[1])) : col, bg = col2 !== col ? "linear-gradient(135deg," + col + " 50%," + col2 + " 50%)" : col;
+          var label = ws.map(function(x){ return x.name + " (" + famName(wFam(x)) + ")"; }).join(", ");
+          cells += '<a class="cal-d' + tcls + '" href="#' + esc(w.id || "weeks-pour") + '"' + (w.id ? ' data-open="' + esc(w.id) + '"' : '') + ' style="--c:' + col + ';background:' + bg + ';--on:' + inkOn(col) + '" title="' + esc(label) + '" aria-label="' + esc(shortDate(key) + ": " + label) + '">' + d + '</a>';
+          ws.forEach(function(x){ items.push([key, x]); });
+        } else cells += '<span class="cal-d' + tcls + '">' + d + '</span>';
+      }
+      var lis = items.map(function(it){
+        var x = it[1];
+        return '<li><a href="#' + esc(x.id || "weeks-pour") + '"' + (x.id ? ' data-open="' + esc(x.id) + '"' : '') + '><span class="cal-sw" style="--c:' + famColor(wFam(x)) + '"></span><span class="cal-dt">' + esc(shortDate(it[0])) + '</span><span class="cal-nm">' + esc(x.name) + '</span></a></li>';
+      }).join("");
+      html += '<section class="cal-month' + (items.length ? ' has' : '') + '" aria-label="' + MONTHS[m] + ' ' + year + '"><h3>' + MONTHS[m] + '</h3><div class="cal-days">' + cells + '</div>' + (lis ? '<ul class="cal-list">' + lis + '</ul>' : '') + '</section>';
+    }
+    grid.innerHTML = html;
+  }
+
+  /* ---------- Views (hash routing) ---------- */
+  var VIEWS = ["home","weeks-pour","this-years-pours","recipes","batch-calculator","techniques","about"];
+  var SUB = {batching:"techniques", infusion:"techniques", "fat-wash":"techniques", syrups:"techniques"};
+  var currentView = "home";
+  function showView(name, anchor){
+    document.querySelectorAll("[data-view]").forEach(function(v){ v.hidden = v.dataset.view !== name; });
+    var navKey = anchor && document.querySelector('.nav a[data-nav="' + anchor + '"]') ? anchor : name;
+    document.querySelectorAll(".nav a[data-nav]").forEach(function(a){
+      if (a.dataset.nav === navKey) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.querySelectorAll("a[data-fam]").forEach(function(a){
+      if (name === "family" && a.dataset.fam === currentFam) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    currentView = name;
+    if (name === "home") updateCar();
+    if (name === "family"){
+      var cur = famnavLinks.querySelector('[aria-current="page"]');
+      if (cur && cur.scrollIntoView) cur.scrollIntoView({block:"nearest", inline:"center"});
+    }
+    var target = anchor && document.getElementById(anchor);
+    if (target) target.scrollIntoView({block:"start"});
+    else window.scrollTo(0, 0);
+  }
+  function route(){
+    var h = decodeURIComponent(location.hash.slice(1));
+    if (byId[h]){ openRecipe(h); return; }
+    if (dlg.open) dlg.close();
+    if (!h || h === "home") showView("home");
+    else if (h === "weekend-bottle") showView("weeks-pour");
+    else if (VIEWS.indexOf(h) > -1) showView(h);
+    else if (FAM[h] && ACTIVE.indexOf(FAM[h]) > -1){ renderFamily(h); showView("family"); }
+    else if (SUB[h]) showView(SUB[h], h);
+    else showView("home");
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ---------- Events ---------- */
+  document.addEventListener("click", function(e){
+    var t = e.target.closest("[data-mode],[data-unit],[data-season],[data-open],[data-step]");
+    if (!t) return;
+    var d = t.dataset;
+    var scope = dlg.contains(t) ? dlgBody : (famView.contains(t) ? famView : null);
+    if (d.open){
+      e.preventDefault();
+      if (d.want){ state.mode = d.want; store.set("cb-mode", state.mode); if (currentView === "family") renderFamily(currentFam); }
+      openRecipe(d.open);
+    }
+    else if (d.mode){ state.mode = d.mode; store.set("cb-mode", state.mode); renderAll('[data-mode="' + d.mode + '"]', scope); }
+    else if (d.unit){ state.unit = d.unit; store.set("cb-unit", state.unit); renderAll('[data-unit="' + d.unit + '"]', scope); }
+    else if (d.season){
+      state.season = d.season;
+      document.querySelectorAll("[data-season]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.season === state.season)); });
+      renderIndex();
+    }
+    else if (d.step){
+      var r = byId[d.id];
+      state.servings[r.id] = Math.min(48, Math.max(1, servingsFor(r) + Number(d.step)));
+      renderAll('[data-step="' + d.step + '"]', scope);
+    }
+  });
+  var menuBtn = document.getElementById("menu-btn"), nav = document.getElementById("site-nav");
+  menuBtn.addEventListener("click", function(){
+    var open = nav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", function(e){
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    if (nav.contains(a)){ nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
+    if (a.getAttribute("href") === location.hash) route();
+  });
+
+  /* Technique "used in" links */
+  document.querySelectorAll("[data-used]").forEach(function(p){
+    var key = p.dataset.used;
+    var users = RECIPES.filter(function(r){
+      return r.ing.some(function(i){ return i.prep === key; }) || (r.extraPrep || []).indexOf(key) > -1;
+    });
+    if (!users.length){ p.remove(); return; }
+    p.innerHTML = '<span class="label">Used in</span>' + users.map(function(r){ return '<button type="button" class="pill" data-open="' + r.id + '">' + esc(r.name) + '</button>'; }).join("");
+  });
+
+  /* ---------- Batch calculator ---------- */
+  var METHODS = {cube:20, up:25, ice:20, shakeup:30, none:0};
+  var calcRows = document.getElementById("calc-rows");
+  var calcLoad = document.getElementById("calc-load");
+  var calcServ = document.getElementById("calc-servings");
+  var calcMethod = document.getElementById("calc-method");
+  var calcWater = document.getElementById("calc-water");
+  var calcResult = document.getElementById("calc-result");
+  var calcStatus = document.getElementById("calc-status");
+  var calcFallback = document.getElementById("calc-copy-fallback");
+  var rowSeq = 0, calcTitle = "My batch", lastCopy = "";
+
+  function addRow(name, amt, unit){
+    rowSeq++;
+    var id = rowSeq;
+    var div = document.createElement("div");
+    div.className = "calc-row";
+    div.dataset.row = id;
+    div.innerHTML =
+      '<label class="sr" for="calc-name-' + id + '">Ingredient</label>' +
+      '<input id="calc-name-' + id + '" type="text" placeholder="Ingredient" value="' + esc(name || "") + '">' +
+      '<label class="sr" for="calc-amt-' + id + '">Amount</label>' +
+      '<input id="calc-amt-' + id + '" type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="' + (amt != null ? amt : "") + '">' +
+      '<label class="sr" for="calc-unit-' + id + '">Unit</label>' +
+      '<select id="calc-unit-' + id + '"><option value="oz">oz</option><option value="ml">mL</option><option value="dash">dash</option><option value="tsp">tsp</option></select>' +
+      '<button type="button" class="calc-remove" data-remove="' + id + '" aria-label="Remove ingredient">&times;</button>';
+    div.querySelector("select").value = unit || "oz";
+    calcRows.appendChild(div);
+    return div;
+  }
+  function methodFor(pct){
+    var key = "custom";
+    Object.keys(METHODS).some(function(k){ if (METHODS[k] === pct){ key = k; return true; } return false; });
+    return key;
+  }
+  function loadRecipe(id){
+    calcRows.innerHTML = "";
+    if (!id){
+      calcTitle = "My batch";
+      addRow("", null, "oz"); addRow("", null, "oz"); addRow("", null, "dash");
+      calcServ.value = 8; calcMethod.value = "cube"; calcWater.value = 20;
+      compute(); return;
+    }
+    var r = byId[id];
+    calcTitle = r.name;
+    r.ing.forEach(function(i){
+      if (i.per) return;
+      if (i.oz != null) addRow(i.n, i.oz, "oz");
+      else if (i.tsp != null && !i.solid) addRow(i.n, i.tsp, "tsp");
+      else if (i.dash != null) addRow(i.n, i.dash, "dash");
+    });
+    calcServ.value = r.batch.base || r.batch.servings;
+    var pct;
+    if (r.batch.rows){
+      var b = batchOf(r, r.batch.base), water = 0;
+      b.rows.forEach(function(x){ if (x.water) water += x.ml; });
+      pct = water ? water / (b.total - water) * 100 : 0;
+    } else pct = (r.batch.water || 0) * 100;
+    pct = Math.round(pct);
+    calcWater.value = pct;
+    calcMethod.value = methodFor(pct);
+    compute();
+  }
+  function rowToMl(amt, unit){
+    if (unit === "ml") return amt;
+    if (unit === "dash") return amt * DASH;
+    if (unit === "tsp") return amt * TSP;
+    return amt * OZ;
+  }
+  function compute(){
+    var N = Math.max(1, Math.min(200, parseInt(calcServ.value, 10) || 1));
+    var pct = Math.max(0, parseFloat(calcWater.value) || 0);
+    var items = [];
+    calcRows.querySelectorAll(".calc-row").forEach(function(row){
+      var inputs = row.querySelectorAll("input"), unit = row.querySelector("select").value;
+      var name = inputs[0].value.trim(), amt = parseFloat(inputs[1].value);
+      if (!(amt > 0)) return;
+      items.push({n:name || "Ingredient", ml:rowToMl(amt, unit) * N});
+    });
+    calcFallback.hidden = true; calcStatus.textContent = "";
+    if (!items.length){
+      calcResult.innerHTML = '<p class="calc-empty">Add at least one ingredient with an amount to see the batch.</p>';
+      lastCopy = ""; return;
+    }
+    var mix = items.reduce(function(s, x){ return s + x.ml; }, 0);
+    var water = mix * pct / 100, total = mix + water, each = total / N;
+    var rowsHTML = items.map(function(x){
+      return '<tr><td>' + esc(x.n) + '</td><td>' + esc(fmtLiquid(x.ml, "oz")) + '</td><td>' + esc(fmtMl(x.ml)) + '</td></tr>';
+    }).join("");
+    if (water > 0) rowsHTML += '<tr class="water"><td>Filtered water</td><td>' + esc(fmtLiquid(water, "oz")) + '</td><td>' + esc(fmtMl(water)) + '</td></tr>';
+    calcResult.innerHTML =
+      '<div class="table-wrap"><table class="calc-table"><thead><tr><th scope="col">Ingredient</th><th scope="col">oz</th><th scope="col">mL</th></tr></thead>' +
+      '<tbody>' + rowsHTML + '</tbody><tfoot><tr><th scope="row">Total for ' + N + '</th><td>' + esc(fmtOz(total / OZ)) + '</td><td>' + esc(fmtMl(total)) + '</td></tr></tfoot></table></div>' +
+      '<div class="calc-facts"><div class="fact"><span>Each pour</span><strong>' + esc(fmtOz(each / OZ)) + ' · ' + esc(fmtMl(each)) + '</strong></div>' +
+      '<div class="fact"><span>Bottle</span><strong>' + esc(fitText(total)) + '</strong></div></div>';
+    var lines = [calcTitle + " — batch for " + N];
+    items.forEach(function(x){ lines.push(x.n + ": " + fmtLiquid(x.ml, "oz") + " (" + fmtMl(x.ml) + ")"); });
+    if (water > 0) lines.push("Filtered water: " + fmtLiquid(water, "oz") + " (" + fmtMl(water) + ")");
+    lines.push("Total: " + fmtOz(total / OZ) + " (" + fmtMl(total) + "), " + fitText(total).toLowerCase());
+    lines.push("Each pour: about " + fmtOz(each / OZ) + " (" + fmtMl(each) + ")");
+    lastCopy = lines.join("\n");
+  }
+
+  calcLoad.innerHTML = '<option value="">Blank: start from scratch</option>' + ACTIVE.map(function(f){
+    return '<optgroup label="' + esc(f.name) + '">' + famDrinks(f.id).map(function(r){ return '<option value="' + r.id + '">' + esc(r.name) + '</option>'; }).join("") + '</optgroup>';
+  }).join("");
+  calcLoad.addEventListener("change", function(){ loadRecipe(calcLoad.value); });
+  document.getElementById("calc-add").addEventListener("click", function(){
+    var row = addRow("", null, "oz"); row.querySelector("input").focus(); compute();
+  });
+  calcRows.addEventListener("click", function(e){
+    var b = e.target.closest("[data-remove]");
+    if (!b) return;
+    var row = calcRows.querySelector('[data-row="' + b.dataset.remove + '"]');
+    if (row) row.remove();
+    compute();
+  });
+  document.querySelectorAll("[data-calc-step]").forEach(function(b){
+    b.addEventListener("click", function(){
+      calcServ.value = Math.max(1, Math.min(200, (parseInt(calcServ.value, 10) || 1) + Number(b.dataset.calcStep)));
+      compute();
+    });
+  });
+  calcMethod.addEventListener("change", function(){ if (calcMethod.value in METHODS) calcWater.value = METHODS[calcMethod.value]; compute(); });
+  calcWater.addEventListener("input", function(){
+    var v = parseFloat(calcWater.value);
+    if (!(calcMethod.value in METHODS && METHODS[calcMethod.value] === v)) calcMethod.value = methodFor(v);
+    compute();
+  });
+  calcRows.addEventListener("input", compute);
+  calcRows.addEventListener("change", compute);
+  calcServ.addEventListener("input", compute);
+  document.getElementById("calc-copy").addEventListener("click", function(){
+    if (!lastCopy){ calcStatus.textContent = "Nothing to copy yet."; return; }
+    function fallback(){
+      calcFallback.value = lastCopy; calcFallback.hidden = false;
+      calcFallback.focus(); calcFallback.select();
+      calcStatus.textContent = "Select the text below and copy it.";
+    }
+    try {
+      navigator.clipboard.writeText(lastCopy).then(function(){ calcStatus.textContent = "Copied to your clipboard."; }, fallback);
+    } catch(e){ fallback(); }
+  });
+
+  /* ---------- Start ---------- */
+  renderHome();
+  renderPicks();
+  renderWeekend();
+  renderIndex();
+  calcLoad.value = "old-ember";
+  loadRecipe("old-ember");
+  (function boot(){
+    var h = decodeURIComponent(location.hash.slice(1));
+    if (byId[h]){ renderFamily(byId[h].fam); showView("family"); }
+    route();
+  })();
+})();
+</script>
+
+</body></html>
