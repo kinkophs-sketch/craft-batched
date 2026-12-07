@@ -105,7 +105,7 @@ button:disabled{opacity:.35;cursor:default}
 .feature-foot{font-size:.86rem;color:var(--dim);max-width:46ch}
 .feature-figure{margin:0;justify-self:center;width:100%;max-width:460px;display:flex;flex-direction:column;gap:14px}
 .feature-figure figcaption{font:italic 400 1rem/1.4 var(--display);color:var(--smoke);text-align:center}
-.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;max-width:380px;margin:6px auto 0}
+.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;max-width:420px;margin:6px auto 0}
 .welcome-title{font:italic 400 clamp(1.5rem,2.6vw,1.9rem)/1.15 var(--display);color:var(--parchment)}
 .welcome-text{font-size:.95rem;line-height:1.6;color:var(--smoke)}
 .frame{position:relative;padding:14px}
@@ -1699,7 +1699,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
         '</div>' +
         '<p class="feature-foot">A new pick every month. Every recipe here comes two ways: one glass, or a bottle for the party.</p>' +
       '</div>' +
-      '<figure class="feature-figure"><div class="frame">' + art + '</div>' + '<figcaption class="welcome"><span class="eyebrow">Welcome to the bar</span><span class="welcome-title">Pull up a stool.</span><span class="welcome-text">Riffs on the classics and new recipes, each written for one glass or a whole party. Taste as you go and make it yours.</span></figcaption></figure>';
+      '<figure class="feature-figure"><div class="frame">' + art + '</div>' + '<figcaption class="welcome"><span class="eyebrow">Welcome to the bar</span><span class="welcome-title">Pull up a stool.</span><span class="welcome-text">This is my home bar and recipes, shared. You&rsquo;ll find riffs on the classics and a few new recipes, each written two ways: one glass for tonight, or a bottle for the party. No fancy gear or bartending background needed. Find a drink you like, taste as you go, and make it yours.</span></figcaption></figure>';
   }
   /* The home page's main image is fixed: Scott's brand photo. It never changes with the weekly drink. */
   var HERO_IMG = '<div class="arch"><img src="hero.jpg" width="512" height="512" alt="An amber old fashioned in a cut-crystal glass beside a swing-top bottle labeled Craft &amp; Batched, with an orange peel being flamed above the glass"></div>';
@@ -1718,7 +1718,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
         '</div>' +
         '<p class="feature-foot">A new pour every Sunday, built from my own back bar. Every recipe here comes two ways: one glass, or a bottle for the party.</p>' +
       '</div>' +
-      '<figure class="feature-figure"><div class="frame">' + HERO_IMG + '</div>' + '<figcaption class="welcome"><span class="eyebrow">Welcome to the bar</span><span class="welcome-title">Pull up a stool.</span><span class="welcome-text">Riffs on the classics and new recipes, each written for one glass or a whole party. Taste as you go and make it yours.</span></figcaption></figure>';
+      '<figure class="feature-figure"><div class="frame">' + HERO_IMG + '</div>' + '<figcaption class="welcome"><span class="eyebrow">Welcome to the bar</span><span class="welcome-title">Pull up a stool.</span><span class="welcome-text">This is my home bar and recipes, shared. You&rsquo;ll find riffs on the classics and a few new recipes, each written two ways: one glass for tonight, or a bottle for the party. No fancy gear or bartending background needed. Find a drink you like, taste as you go, and make it yours.</span></figcaption></figure>';
   }
   function renderPicks(){
     var past = WEEKLY.slice(1).filter(function(x){ return x.id && byId[x.id]; });
