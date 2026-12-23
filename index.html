@@ -1487,6 +1487,20 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
         serve:"Chill the bottle. Pour {pour} over one large cube and express an orange peel."},
       notes:["The single pour is scaled up from the bottle, so it runs a little bigger than one bottled pour.","The spiced rum and apple brandy drive the flavor. Use ones you like on their own."] },
 
+    { id:"the-naughty-list", name:"The Naughty List", fam:"old-fashioneds", kind:"original", riff:"Old Fashioned", seasons:["winter"],
+      spirit:"Bourbon", method:"Stirred", glass:"Rocks glass, one large cube",
+      art:{color:"#a85a1e", g:["peel"]},
+      changed:"Amaretto and spiced demerara syrup stand in for plain sugar, and orange bitters join the Angostura.",
+      blurb:"A Christmas-cookie old fashioned. Bourbon, almond, orange and warm spice over one big cube.",
+      ing:[{n:"Bourbon (90–100 proof)",oz:2},{n:"Amaretto",oz:0.5},{n:"Spiced demerara syrup",oz:0.25},{n:"Orange bitters",dash:2},{n:"Angostura bitters",dash:1}],
+      garnish:"Orange peel, cocktail cherry and fresh-grated nutmeg",
+      steps:["Add everything except the garnish to a mixing glass with ice.","Stir for about 30 seconds.","Strain over one large ice cube.","Express the orange peel over the glass and drop it in, add the cherry and grate a little nutmeg on top."],
+      batch:{base:7, rows:[{n:"Bourbon",ml:420},{n:"Amaretto",ml:105},{n:"Spiced demerara syrup",ml:52},{n:"Cold filtered water",ml:120},{n:"Orange bitters (14 dashes)",ml:12},{n:"Angostura bitters (7 dashes)",ml:6}],
+        steps:["Stir everything together.","Funnel into a clean 750 mL bottle.","Chill for at least 2 hours."],
+        serve:"Pour {pour} over one large cube, then add the orange peel, cherry and nutmeg.",
+        note:"No fresh juice, so it keeps about 2 weeks in the fridge."},
+      notes:["Spiced demerara syrup: warm 2 cups demerara sugar in 1 cup water with 3 star anise, 5 crushed cardamom pods, 2 cinnamon sticks and 5 cloves. Simmer 5 minutes, steep 30–60 minutes, strain, then add a dash of vanilla and a pinch of salt.","Too sweet? Leave out the syrup first, then cut the amaretto to ¼ oz.","Amaretto is almond-flavored and some brands contain almonds. Ask your guests about nut allergies."] },
+
     { id:"thanksgiving-anejo-margarita", name:"Thanksgiving Añejo Margarita", fam:"margaritas-sidecars", kind:"original", riff:"Margarita", seasons:["fall"],
       spirit:"Añejo tequila", method:"Shaken", glass:"Rocks glass, fresh ice, half cinnamon-sugar rim",
       art:{color:"#dc983f", g:["rim","wheel-orange"]},
@@ -1668,7 +1682,21 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
       ing:[{n:"Blanco tequila",oz:2},{n:"Fresh lime juice",oz:0.5},{n:"Fine sea salt",txt:"Pinch",btxt:"½ tsp"},{n:"Grapefruit soda",oz:4,per:true}],
       garnish:"Lime wedge, with a salted rim if you like",
       steps:["Salt the rim if you want it, then fill a tall glass with ice.","Add the tequila, lime juice and salt and stir.","Top with grapefruit soda and stir once, gently.","Garnish with a lime wedge."],
-      batch:{servings:8, water:0, serve:"Stir the batch, pour {pour} over ice in a tall glass and top with 4 oz grapefruit soda.", note:"Lime fades within a day. Mix the base the day of the party and add the soda to each glass."} }
+      batch:{servings:8, water:0, serve:"Stir the batch, pour {pour} over ice in a tall glass and top with 4 oz grapefruit soda.", note:"Lime fades within a day. Mix the base the day of the party and add the soda to each glass."} },
+
+    { id:"kris-kringle-kick", name:"Kris Kringle Kick", fam:"highballs", kind:"original", riff:"Moscow Mule", seasons:["winter"],
+      spirit:"Vodka", method:"Shaken, topped", glass:"Copper mug or tall glass, fresh ice",
+      art:{color:"#a3213a", g:["cranberries","wheel-lime"]},
+      changed:"Pomegranate juice and orange liqueur join the mule, and ginger syrup backs up the ginger beer.",
+      blurb:"A Christmas pomegranate mule. Ruby red, gingery and bright, with rosemary on top.",
+      ing:[{n:"Vodka",oz:2},{n:"Pomegranate juice (100%)",oz:1.25},{n:"Fresh lime juice",oz:0.75},{n:"Ginger syrup",txt:"2 tsp"},{n:"Orange liqueur",oz:0.25},{n:"Cold ginger beer",txt:"3–4 oz",per:true}],
+      garnish:"Rosemary sprig, pomegranate seeds or cranberries, and a lime wheel",
+      steps:["Shake everything except the ginger beer with ice for about 10 seconds.","Strain into a mug over fresh ice.","Top with cold ginger beer and stir once, gently.","Garnish with rosemary and a few pomegranate seeds or cranberries."],
+      batch:{base:5, rows:[{n:"Vodka",ml:300},{n:"Pomegranate juice (100%)",ml:180},{n:"Fresh lime juice",ml:105},{n:"Ginger syrup",ml:45},{n:"Orange liqueur",ml:30},{n:"Cold filtered water",ml:90}],
+        steps:["Combine everything except the ginger beer in a 1 L bottle or jar. A 750 mL bottle leaves no room to shake.","Seal and shake well.","Chill for at least 2 hours."],
+        serve:"Shake the bottle, pour {pour} over ice, top with 3–4 oz cold ginger beer and stir once.",
+        note:"Lime fades, so mix it the day you serve. Two 12 oz bottles of ginger beer cover the batch."},
+      notes:["Ginger syrup: simmer ¼ cup each of sugar, water and sliced fresh ginger for 5 minutes, steep 30 minutes, strain and chill.","Too tart? Add a little more ginger syrup. Too sweet? Add a little more lime."] }
   ];
 
   /* ---------- Weekly data: written by the Weekly Batched Cocktail scheduled task ---------- */
