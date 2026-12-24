@@ -416,14 +416,16 @@ dialog.recipe::backdrop{background:rgba(6,4,3,.8);backdrop-filter:blur(4px);-web
 .wb-card-photo img,.pick-art.has-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 .wb-card-photo{aspect-ratio:1/1;overflow:hidden;border-radius:8px;border:1px solid var(--line);margin-bottom:8px;background:var(--ink)}
 .pick-art.has-photo{display:block;aspect-ratio:1/1}
-.spec-pic{display:grid;grid-template-columns:clamp(96px,31%,190px) minmax(0,1fr);gap:14px;align-items:start}
-.spec-fig{position:relative;margin:0;aspect-ratio:3/4;min-height:0;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:var(--ink)}
+/* Drink pictures are always 120 x 160, whatever the recipe length or screen. */
+.spec-pic{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}
+.spec-fig{position:relative;margin:0;width:120px;height:160px;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:var(--ink)}
 .spec-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 .spec-fig.drawn,.wb-card-photo.drawn{display:grid;place-items:center;background:radial-gradient(circle at 50% 76%,color-mix(in srgb,var(--c) 38%,transparent),transparent 62%),var(--ink)}
 .spec-fig.drawn svg{position:absolute;inset:4%;width:92%;height:92%}
 .wb-card-photo.drawn svg{height:82%;width:auto}
-.spec-pic-list{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-pic-list{display:flex;flex-direction:column;gap:8px;min-width:0;container-type:inline-size}
 .spec-pic .spec-list li{grid-template-columns:4.3rem minmax(0,1fr);gap:8px;font-size:.92rem}
+@container (max-width:170px){.spec-pic .spec-list li{grid-template-columns:minmax(0,1fr);gap:0}}
 .wb-copy{justify-self:stretch}
 @media (max-width:640px){.wb-hero{grid-template-columns:1fr;justify-items:start}.wb-wk{flex-direction:row;align-items:baseline;gap:12px;min-width:0}.wb-strip-inner a{margin-left:0}}
 
