@@ -100,7 +100,7 @@ button:disabled{opacity:.35;cursor:default}
 .month-pill{font:500 .72rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--parchment);border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);border-radius:999px;padding:6px 11px}
 .feature-name{font-size:clamp(3.1rem,8.5vw,6rem);line-height:.95;letter-spacing:-.015em}
 .feature-note{font:italic 400 clamp(1.2rem,2.1vw,1.45rem)/1.4 var(--display);color:var(--parchment);max-width:34ch}
-.feature-spec{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px;max-width:420px}
+.feature-spec{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px;max-width:560px}
 .feature-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
 .feature-foot{font-size:.86rem;color:var(--dim);max-width:46ch}
 .feature-figure{margin:0;justify-self:center;width:100%;max-width:460px;display:flex;flex-direction:column;gap:14px}
@@ -413,13 +413,19 @@ dialog.recipe::backdrop{background:rgba(6,4,3,.8);backdrop-filter:blur(4px);-web
 .wb-strip-inner{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding-block:16px}
 .wb-strip-inner .wb-strip-name{font:italic 400 1.25rem/1.2 var(--display);color:var(--parchment)}
 .wb-strip-inner a{margin-left:auto}
-.wb-hero.has-photo{grid-template-columns:auto minmax(0,1fr) minmax(200px,320px)}
-.wb-photo{margin:0;aspect-ratio:3/4;overflow:hidden;border-radius:var(--radius-lg,10px);border:1px solid var(--line);box-shadow:0 30px 70px -30px #000;background:var(--ink)}
-.wb-photo img,.wb-card-photo img,.dlg-photo img,.pick-art.has-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.wb-card-photo img,.pick-art.has-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 .wb-card-photo{aspect-ratio:1/1;overflow:hidden;border-radius:8px;border:1px solid var(--line);margin-bottom:8px;background:var(--ink)}
-.dlg-photo{margin:16px 0 0;max-width:360px;aspect-ratio:1/1;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:var(--ink)}
 .pick-art.has-photo{display:block;aspect-ratio:1/1}
-@media (max-width:640px){.wb-hero.has-photo{grid-template-columns:1fr}.wb-photo{width:min(100%,320px)}.wb-hero{grid-template-columns:1fr;justify-items:start}.wb-wk{flex-direction:row;align-items:baseline;gap:12px;min-width:0}.wb-strip-inner a{margin-left:0}}
+.spec-pic{display:grid;grid-template-columns:clamp(96px,31%,190px) minmax(0,1fr);gap:14px;align-items:start}
+.spec-fig{position:relative;margin:0;aspect-ratio:3/4;min-height:0;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:var(--ink)}
+.spec-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.spec-fig.drawn,.wb-card-photo.drawn{display:grid;place-items:center;background:radial-gradient(circle at 50% 76%,color-mix(in srgb,var(--c) 38%,transparent),transparent 62%),var(--ink)}
+.spec-fig.drawn svg{position:absolute;inset:4%;width:92%;height:92%}
+.wb-card-photo.drawn svg{height:82%;width:auto}
+.spec-pic-list{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-pic .spec-list li{grid-template-columns:4.3rem minmax(0,1fr);gap:8px;font-size:.92rem}
+.wb-copy{justify-self:stretch}
+@media (max-width:640px){.wb-hero{grid-template-columns:1fr;justify-items:start}.wb-wk{flex-direction:row;align-items:baseline;gap:12px;min-width:0}.wb-strip-inner a{margin-left:0}}
 
 /* This Year's Pours calendar */
 .cal-legend{list-style:none;margin:18px 0 0;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;border:1px solid var(--line);border-radius:var(--radius-lg,10px);background:var(--bar)}
@@ -1462,7 +1468,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
 
   /* ---------- Recipe library ---------- */
   var RECIPES = [
-    { id:"old-ember", name:"Old Ember", fam:"old-fashioneds", kind:"original", riff:"Old Fashioned", seasons:["fall","winter"],
+    { id:"old-ember", photo:"drinks/old-ember.jpg", alt:"An amber old fashioned in a cut-crystal glass beside a bottle labeled Craft & Batched", name:"Old Ember", fam:"old-fashioneds", kind:"original", riff:"Old Fashioned", seasons:["fall","winter"],
       spirit:"Bourbon & cognac", method:"Stirred", glass:"Rocks glass, one large cube",
       art:{color:"#b8611c", g:["peel"]},
       changed:"Splits the bourbon with cognac, adds cinnamon whiskey and swaps in tobacco bitters.",
@@ -1513,7 +1519,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
         note:"No fresh juice, so it keeps about 2 weeks in the fridge."},
       notes:["Spiced demerara syrup: warm 2 cups demerara sugar in 1 cup water with 3 star anise, 5 crushed cardamom pods, 2 cinnamon sticks and 5 cloves. Simmer 5 minutes, steep 30–60 minutes, strain, then add a dash of vanilla and a pinch of salt.","Too sweet? Leave out the syrup first, then cut the amaretto to ¼ oz.","Amaretto is almond-flavored and some brands contain almonds. Ask your guests about nut allergies."] },
 
-    { id:"thanksgiving-anejo-margarita", name:"Thanksgiving Añejo Margarita", fam:"margaritas-sidecars", kind:"original", riff:"Margarita", seasons:["fall"],
+    { id:"thanksgiving-anejo-margarita", photo:"drinks/thanksgiving-anejo-margarita.jpg", alt:"An amber drink with a cinnamon-sugar rim, apple slice and rosemary", name:"Thanksgiving Añejo Margarita", fam:"margaritas-sidecars", kind:"original", riff:"Margarita", seasons:["fall"],
       spirit:"Añejo tequila", method:"Shaken", glass:"Rocks glass, fresh ice, half cinnamon-sugar rim",
       art:{color:"#dc983f", g:["rim","wheel-orange"]},
       changed:"Aged tequila, lemon and orange juice in place of lime, apple cider and maple, and a cinnamon-sugar rim.",
@@ -1527,7 +1533,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
         note:"Mix it the day of the party. To prep ahead, combine everything except the juices and add them that day."},
       notes:["Too tart? Add a little maple. Too sweet? Add a little lemon."] },
 
-    { id:"spiced-pear-gin", name:"Spiced Pear Gin", fam:"sours", kind:"original", riff:"Gin Sour", seasons:["fall"],
+    { id:"spiced-pear-gin", photo:"drinks/spiced-pear-gin.jpg", alt:"A rocks glass of pale gold drink over ice with a pear slice and thyme", name:"Spiced Pear Gin", fam:"sours", kind:"original", riff:"Gin Sour", seasons:["fall"],
       spirit:"Gin", method:"Shaken", glass:"Rocks glass, fresh ice",
       art:{color:"#d9c47c", g:["pear"]},
       changed:"Gin for the base, with pear juice and spiced pear liqueur standing in for the syrup.",
@@ -1539,7 +1545,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
         serve:"Swirl the chilled bottle, then pour {pour} over fresh ice and garnish.",
         note:"Citrus fades within a day. Mix this one the day of the party."} },
 
-    { id:"cranberry-bourbon-sour", name:"Cranberry Bourbon Sour", fam:"sours", kind:"original", riff:"Whiskey Sour", seasons:["fall","winter"],
+    { id:"cranberry-bourbon-sour", photo:"drinks/cranberry-bourbon-sour.jpg", alt:"A ruby red drink over crushed ice with cranberries, an orange slice and rosemary", name:"Cranberry Bourbon Sour", fam:"sours", kind:"original", riff:"Whiskey Sour", seasons:["fall","winter"],
       spirit:"Bourbon", method:"Shaken", glass:"Rocks glass, fresh ice",
       art:{color:"#8f1d24", g:["cranberries","wheel-orange"]},
       changed:"Cranberry juice joins the lemon, cranberry syrup replaces simple and orange bitters go in.",
@@ -1552,7 +1558,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
         note:"Citrus fades within a day. Mix this one the day of the party."},
       notes:["Using sweetened cranberry juice cocktail? Cut the syrup to ½ oz."] },
 
-    { id:"pumpkin-spice-white-russian", name:"Pumpkin Spice White Russian", fam:"duos-trios", kind:"original", riff:"White Russian", seasons:["fall"],
+    { id:"pumpkin-spice-white-russian", photo:"drinks/pumpkin-spice-white-russian.jpg", alt:"A creamy drink topped with whipped cream and a cinnamon stick", name:"Pumpkin Spice White Russian", fam:"duos-trios", kind:"original", riff:"White Russian", seasons:["fall"],
       spirit:"Vodka", method:"Shaken, fine-strained", glass:"Short rocks glass, fresh ice",
       art:{color:"#c48a55", g:["whip","cinnamon"]},
       changed:"Adds pumpkin purée, pumpkin spice syrup and pie spice, and gets shaken instead of built.",
@@ -1578,7 +1584,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
         note:"There's dairy in the bottle, so keep it in the fridge and finish it within 2–3 days. To make it further ahead, leave out the half & half and add ¾ oz to the shaker for each drink."},
       notes:["Too sweet? For the bottle, cut the white chocolate liqueur to 3½ oz (100 mL) and take the vodka up to 15¾ oz (465 mL).","Clear white crème de cacao works in place of the white chocolate liqueur. The drink just looks less snowy.","No martini glass? A rocks glass works too."] },
 
-    { id:"apple-cinnamon-whiskey-smash", name:"Apple Cinnamon Whiskey Smash", fam:"smashes-juleps", kind:"original", riff:"Whiskey Smash", seasons:["fall"],
+    { id:"apple-cinnamon-whiskey-smash", photo:"drinks/apple-cinnamon-whiskey-smash.jpg", alt:"A cut-glass rocks glass with an apple slice, mint and a cinnamon stick", name:"Apple Cinnamon Whiskey Smash", fam:"smashes-juleps", kind:"original", riff:"Whiskey Smash", seasons:["fall"],
       spirit:"Bourbon", method:"Muddled and shaken", glass:"Rocks glass, fresh ice",
       art:{color:"#c98b3b", g:["cinnamon","mint"]},
       changed:"Apple slices and cider join the mint, and cinnamon syrup replaces simple.",
@@ -1899,6 +1905,11 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
       return '<li' + (x.water ? ' class="water"' : '') + '><span class="amt">' + esc(x.a) + '</span><span class="ing">' + esc(x.n) + '</span></li>';
     }).join("") + '</ul>';
   }
+  /* Every ingredient list has the drink's picture on its left: the photo, or the drawn glass until there is one. */
+  function withPic(r, inner, eager){
+    return '<div class="spec-pic"><figure class="spec-fig' + (pic(r) ? '' : ' drawn') + '" style="--c:' + r.art.color + '">' +
+      (pic(r) ? picImg(r, !eager) : glassSVG(r)) + '</figure><div class="spec-pic-list">' + inner + '</div></div>';
+  }
   function singleList(r){ return listHTML(r.ing.map(function(i){ return {a:singleAmt(i, state.unit), n:i.n}; })); }
   function specHTML(r){
     var u = state.unit;
@@ -1936,7 +1947,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
       '<h3 class="card-name"><button type="button" class="card-title" data-open="' + r.id + '">' + esc(r.name) + '</button></h3>' +
       '<p class="meta">' + esc(r.method) + ' · ' + esc(r.glass) + '</p>' + chipsHTML(r) + '</header>' +
       (showChanged ? '<p class="changed"><span>What changed</span>' + esc(r.changed) + '</p>' : '<p class="blurb">' + esc(r.blurb) + '</p>') +
-      '<div class="spec">' + specHTML(r) + '</div>' +
+      '<div class="spec">' + withPic(r, specHTML(r)) + '</div>' +
       '<footer class="card-foot"><button type="button" class="link-btn" data-open="' + r.id + '">Full recipe &amp; method</button></footer>' +
     '</article>';
   }
@@ -1965,7 +1976,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
         '<p class="dotm-tag"><span class="eyebrow">Drink of the Month</span><span class="month-pill">' + esc(monthName(cur.month)) + '</span></p>' +
         '<h1 class="feature-name">' + esc(r.name) + '</h1>' + riffHTML(r, true) +
         '<p class="feature-note">' + esc(cur.note) + '</p>' +
-        '<div class="feature-spec"><p class="dlg-h">The spec</p>' + singleList(r) + '</div>' +
+        '<div class="feature-spec"><p class="dlg-h">The spec</p>' + withPic(r, singleList(r), true) + '</div>' +
         '<div class="feature-actions">' +
           '<button type="button" class="btn btn-primary" data-open="' + r.id + '" data-want="single">Get the recipe</button>' +
           '<button type="button" class="btn btn-ghost" data-open="' + r.id + '" data-want="batch">Batch it for a party</button>' +
@@ -1984,7 +1995,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
         '<p class="dotm-tag"><span class="eyebrow">This Week&rsquo;s Pour</span><span class="month-pill">Week ' + isoWeek(w.date) + ' · ' + esc(shortDate(w.date)) + '</span></p>' +
         '<h1 class="feature-name">' + esc(r.name) + '</h1>' + riffHTML(r, true) +
         '<p class="feature-note">' + esc(r.blurb) + '</p>' +
-        '<div class="feature-spec"><p class="dlg-h">The spec</p>' + singleList(r) + '</div>' +
+        '<div class="feature-spec"><p class="dlg-h">The spec</p>' + withPic(r, singleList(r), true) + '</div>' +
         '<div class="feature-actions">' +
           '<button type="button" class="btn btn-primary" data-open="' + r.id + '" data-want="single">Get the recipe</button>' +
           '<button type="button" class="btn btn-ghost" data-open="' + r.id + '" data-want="batch">Batch it for a party</button>' +
@@ -2121,14 +2132,14 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
     var h = '<div class="dlg-head">' + riffHTML(r) +
       '<h2 class="dlg-title" id="dlg-title">' + esc(r.name) + '</h2>' +
       '<p class="meta">' + esc(r.method) + ' · ' + esc(r.glass) + ' · ' + esc(r.spirit) + '</p>' + chipsHTML(r) +
-      '<p class="dlg-blurb">' + esc(r.blurb) + '</p>' + (pic(r) ? '<figure class="dlg-photo">' + picImg(r) + '</figure>' : '') + '</div>';
+      '<p class="dlg-blurb">' + esc(r.blurb) + '</p>' + '</div>';
     h += '<div class="dlg-controls">' + segHTML("mode", [["single","Single pour"],["batch","Batched"]], state.mode, "Pour size") +
          segHTML("unit", [["oz","oz"],["ml","mL"]], u, "Units");
     if (!single){
       h += '<div class="stepper" role="group" aria-label="Number of drinks"><button type="button" data-step="-1" data-id="' + r.id + '" aria-label="One fewer drink">&minus;</button><output aria-live="polite">' + N + ' drinks</output><button type="button" data-step="1" data-id="' + r.id + '" aria-label="One more drink">+</button></div>';
     }
     h += '</div>';
-    h += '<div class="dlg-grid"><section class="dlg-col"><h3 class="dlg-h">' + (single ? "Spec" : "The bottle") + '</h3><div class="spec">' + specHTML(r) + '</div></section>';
+    h += '<div class="dlg-grid"><section class="dlg-col"><h3 class="dlg-h">' + (single ? "Spec" : "The bottle") + '</h3><div class="spec">' + withPic(r, specHTML(r), true) + '</div></section>';
     h += '<section class="dlg-col">';
     if (single){
       h += '<h3 class="dlg-h">Method</h3>' + stepsHTML(r.steps);
@@ -2213,21 +2224,21 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
     if (!WEEKLY.length){ document.getElementById("wb-hero").innerHTML = ""; document.getElementById("wb-grid").innerHTML = ""; return; }
     var w = WEEKLY[0], r = w.id ? byId[w.id] : null;
     document.getElementById("wb-hero").innerHTML =
-      '<article class="wb-hero' + (pic(r) ? ' has-photo' : '') + '">' +
+      '<article class="wb-hero">' +
         '<div class="wb-wk"><span class="wb-wk-label">Week</span><span class="wb-wk-num">' + isoWeek(w.date) + '</span><span class="wb-wk-date">' + esc(shortDate(w.date, true)) + '</span></div>' +
         '<div class="wb-copy"><p class="eyebrow">This week&rsquo;s pour</p>' +
           '<h3 class="wb-name">' + esc(w.name) + '</h3>' +
           '<p class="wb-riff">Riff on the ' + esc(w.riff) + '</p>' +
           '<div class="wb-chips"><span class="wb-chip">' + esc(w.format) + '</span><span class="wb-chip">' + esc(w.profile) + '</span><span class="wb-chip">' + esc(w.glass) + '</span>' +
             (w.featured ? '<span class="wb-chip new">Featuring ' + esc(w.featured.toLowerCase()) + '</span>' : '') + '</div>' +
-          (r ? '<p class="wb-text">' + esc(r.blurb) + '</p><div class="feature-spec"><p class="dlg-h">One glass</p>' + singleList(r) + '</div>'
+          (r ? '<p class="wb-text">' + esc(r.blurb) + '</p><div class="feature-spec"><p class="dlg-h">One glass</p>' + withPic(r, singleList(r), true) + '</div>'
              : '<p class="wb-text">Built on ' + esc(w.base) + '. The single glass and the bottle for eight are both written out in this week&rsquo;s post.</p>') +
           '<div class="wb-actions">' + wbAction(w, true) +
             (r ? '<button type="button" class="btn btn-ghost" data-open="' + r.id + '" data-want="batch">Batch it for a party</button>' : '') + '</div>' +
-        '</div>' + (pic(r) ? '<figure class="wb-photo">' + picImg(r) + '</figure>' : '') + '</article>';
+        '</div></article>';
     document.getElementById("wb-grid").innerHTML = WEEKLY.slice(1).map(function(x){
       var xr = x.id ? byId[x.id] : null;
-      return '<article class="wb-card">' + (pic(xr) ? '<div class="wb-card-photo">' + picImg(xr, true) + '</div>' : '') + '<span class="wb-card-date">Week ' + isoWeek(x.date) + ' · ' + esc(shortDate(x.date)) + '</span>' +
+      return '<article class="wb-card">' + (xr ? '<div class="wb-card-photo' + (pic(xr) ? '' : ' drawn') + '" style="--c:' + xr.art.color + '">' + (pic(xr) ? picImg(xr, true) : glassSVG(xr)) + '</div>' : '') + '<span class="wb-card-date">Week ' + isoWeek(x.date) + ' · ' + esc(shortDate(x.date)) + '</span>' +
         '<h3>' + esc(x.name) + '</h3><p>Riff on the ' + esc(x.riff) + '. ' + esc(x.base) + '.</p>' +
         '<div class="wb-chips"><span class="wb-chip">' + esc(x.format) + '</span><span class="wb-chip">' + esc(x.profile) + '</span></div>' +
         wbAction(x, false) + '</article>';
