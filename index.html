@@ -413,7 +413,13 @@ dialog.recipe::backdrop{background:rgba(6,4,3,.8);backdrop-filter:blur(4px);-web
 .wb-strip-inner{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding-block:16px}
 .wb-strip-inner .wb-strip-name{font:italic 400 1.25rem/1.2 var(--display);color:var(--parchment)}
 .wb-strip-inner a{margin-left:auto}
-@media (max-width:640px){.wb-hero{grid-template-columns:1fr;justify-items:start}.wb-wk{flex-direction:row;align-items:baseline;gap:12px;min-width:0}.wb-strip-inner a{margin-left:0}}
+.wb-hero.has-photo{grid-template-columns:auto minmax(0,1fr) minmax(200px,320px)}
+.wb-photo{margin:0;aspect-ratio:3/4;overflow:hidden;border-radius:var(--radius-lg,10px);border:1px solid var(--line);box-shadow:0 30px 70px -30px #000;background:var(--ink)}
+.wb-photo img,.wb-card-photo img,.dlg-photo img,.pick-art.has-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.wb-card-photo{aspect-ratio:1/1;overflow:hidden;border-radius:8px;border:1px solid var(--line);margin-bottom:8px;background:var(--ink)}
+.dlg-photo{margin:16px 0 0;max-width:360px;aspect-ratio:1/1;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:var(--ink)}
+.pick-art.has-photo{display:block;aspect-ratio:1/1}
+@media (max-width:640px){.wb-hero.has-photo{grid-template-columns:1fr}.wb-photo{width:min(100%,320px)}.wb-hero{grid-template-columns:1fr;justify-items:start}.wb-wk{flex-direction:row;align-items:baseline;gap:12px;min-width:0}.wb-strip-inner a{margin-left:0}}
 
 /* This Year's Pours calendar */
 .cal-legend{list-style:none;margin:18px 0 0;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;border:1px solid var(--line);border-radius:var(--radius-lg,10px);background:var(--bar)}
@@ -847,7 +853,9 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
      "Too bitter? Add a little more simple syrup.",
      "Too sweet? Take the coffee liqueur down to ½ oz and add a little more cold brew.",
      "Single glass only: 1 oz fresh espresso can stand in for the cold brew."
-    ]
+    ],
+    "photo": "drinks/late-lamp.jpg",
+    "alt": "A rocks glass of dark coffee-brown drink under a pale foam, on a black bar mat, lit warm from behind"
    },
    "id": "late-lamp"
   },
@@ -959,7 +967,9 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
      "Too tart? Add a little more elderflower liqueur, or take the lemon down to ⅜ oz.",
      "Too sweet? Leave out the elderflower liqueur.",
      "Want it stronger? Take the bourbon up to 1¼ oz."
-    ]
+    ],
+    "photo": "drinks/in-honor-of-madelyn.jpg",
+    "alt": "A cut-crystal rocks glass holding a bright coral drink with a dried orange wheel on top"
    },
    "id": "in-honor-of-madelyn"
   },
@@ -1056,7 +1066,9 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
     "notes": [
      "Too sweet? Take the syrup down to ¼ oz or leave it out, since limoncello brands vary.",
      "Too bitter? Take the aperitivo to ¾ oz and add a little more bourbon."
-    ]
+    ],
+    "photo": "drinks/amalfi-boulevardier.jpg",
+    "alt": "A cut-crystal rocks glass of deep red cocktail with one large round ice cube and a citrus peel"
    },
    "id": "amalfi-boulevardier"
   },
@@ -1987,7 +1999,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
     track.innerHTML = past.map(function(x){
       var r = byId[x.id];
       return '<article class="pick">' +
-        '<div class="pick-art" style="--c:' + r.art.color + '">' + glassSVG(r) + '</div>' +
+        '<div class="pick-art' + (pic(r) ? ' has-photo' : '') + '" style="--c:' + r.art.color + '">' + (pic(r) ? picImg(r, true) : glassSVG(r)) + '</div>' +
         '<div class="pick-body"><p class="month">Week ' + isoWeek(x.date) + ' · ' + esc(shortDate(x.date)) + '</p>' +
         '<h3 class="pick-name">' + esc(r.name) + '</h3>' + riffHTML(r) +
         '<p class="pick-note">' + esc(x.format) + ' · ' + esc(x.profile) + '</p>' +
@@ -2109,7 +2121,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
     var h = '<div class="dlg-head">' + riffHTML(r) +
       '<h2 class="dlg-title" id="dlg-title">' + esc(r.name) + '</h2>' +
       '<p class="meta">' + esc(r.method) + ' · ' + esc(r.glass) + ' · ' + esc(r.spirit) + '</p>' + chipsHTML(r) +
-      '<p class="dlg-blurb">' + esc(r.blurb) + '</p></div>';
+      '<p class="dlg-blurb">' + esc(r.blurb) + '</p>' + (pic(r) ? '<figure class="dlg-photo">' + picImg(r) + '</figure>' : '') + '</div>';
     h += '<div class="dlg-controls">' + segHTML("mode", [["single","Single pour"],["batch","Batched"]], state.mode, "Pour size") +
          segHTML("unit", [["oz","oz"],["ml","mL"]], u, "Units");
     if (!single){
@@ -2176,6 +2188,9 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
 
   /* ---------- The Week's Pour: data lives in the #weekly-data JSON block (newest first). ---------- */
   var WEEKLY = WEEKLY_DATA.weeks;
+  /* A drink's photo: recipe.photo is a file under drinks/ (drinks/<id>.jpg); recipe.alt describes it. No photo: the page falls back as before. */
+  function pic(r){ return r && /^drinks\/[a-z0-9-]+\.(jpe?g|png|webp)$/i.test(r.photo || "") ? r.photo : ""; }
+  function picImg(r, lazy){ return '<img src="' + esc(pic(r)) + '" alt="' + esc(r.alt || r.name) + '"' + (lazy ? ' loading="lazy"' : '') + ' decoding="async">'; }
   function isoWeek(ds){
     var p = ds.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
     var day = d.getUTCDay() || 7;
@@ -2198,7 +2213,7 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
     if (!WEEKLY.length){ document.getElementById("wb-hero").innerHTML = ""; document.getElementById("wb-grid").innerHTML = ""; return; }
     var w = WEEKLY[0], r = w.id ? byId[w.id] : null;
     document.getElementById("wb-hero").innerHTML =
-      '<article class="wb-hero">' +
+      '<article class="wb-hero' + (pic(r) ? ' has-photo' : '') + '">' +
         '<div class="wb-wk"><span class="wb-wk-label">Week</span><span class="wb-wk-num">' + isoWeek(w.date) + '</span><span class="wb-wk-date">' + esc(shortDate(w.date, true)) + '</span></div>' +
         '<div class="wb-copy"><p class="eyebrow">This week&rsquo;s pour</p>' +
           '<h3 class="wb-name">' + esc(w.name) + '</h3>' +
@@ -2209,9 +2224,10 @@ a.cal-d:hover,a.cal-d:focus-visible{outline:2px solid var(--parchment);outline-o
              : '<p class="wb-text">Built on ' + esc(w.base) + '. The single glass and the bottle for eight are both written out in this week&rsquo;s post.</p>') +
           '<div class="wb-actions">' + wbAction(w, true) +
             (r ? '<button type="button" class="btn btn-ghost" data-open="' + r.id + '" data-want="batch">Batch it for a party</button>' : '') + '</div>' +
-        '</div></article>';
+        '</div>' + (pic(r) ? '<figure class="wb-photo">' + picImg(r) + '</figure>' : '') + '</article>';
     document.getElementById("wb-grid").innerHTML = WEEKLY.slice(1).map(function(x){
-      return '<article class="wb-card"><span class="wb-card-date">Week ' + isoWeek(x.date) + ' · ' + esc(shortDate(x.date)) + '</span>' +
+      var xr = x.id ? byId[x.id] : null;
+      return '<article class="wb-card">' + (pic(xr) ? '<div class="wb-card-photo">' + picImg(xr, true) + '</div>' : '') + '<span class="wb-card-date">Week ' + isoWeek(x.date) + ' · ' + esc(shortDate(x.date)) + '</span>' +
         '<h3>' + esc(x.name) + '</h3><p>Riff on the ' + esc(x.riff) + '. ' + esc(x.base) + '.</p>' +
         '<div class="wb-chips"><span class="wb-chip">' + esc(x.format) + '</span><span class="wb-chip">' + esc(x.profile) + '</span></div>' +
         wbAction(x, false) + '</article>';
